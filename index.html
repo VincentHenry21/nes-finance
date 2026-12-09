@@ -120,8 +120,7 @@ img, svg { display: block; }
 .site-header {
   position: sticky; top: 0; z-index: 50;
   height: var(--header-h);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 .header-inner {
@@ -243,6 +242,7 @@ html.dark .badge.red { color: var(--red); }
 .row .row-value { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .row-value.out { color: var(--red); }
 .row-value.in { color: var(--green-dark); }
+.row-value.sav { color: var(--amber); }
 html.dark .row-value.in { color: var(--green); }
 .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 3px; gap: 2px; }
 .seg button {
@@ -281,7 +281,7 @@ html.dark .row-value.in { color: var(--green); }
   touch-action: pan-y;
 }
 .hero-balance.tilting { transition: none; will-change: transform; }
-.hero-balance > *:not(.bank-shine) { position: relative; z-index: 1; }
+.hero-balance > *:not(.bank-shine):not(.card-shimmer) { position: relative; z-index: 1; }
 .bank-shine {
   position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background: radial-gradient(520px circle at var(--sx, 50%) var(--sy, 50%), rgba(255,255,255,0.30), rgba(255,255,255,0) 55%);
@@ -306,6 +306,109 @@ html.dark .row-value.in { color: var(--green); }
 .bank-name { display: block; font-size: 14px; font-weight: 700; letter-spacing: 0.08em; margin-top: 2px; }
 .hero-sub { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); margin-top: 12px; justify-content: center; }
 .hero-sub b { font-weight: 700; color: var(--ink); }
+
+/* ---------- Bank card designs ----------
+   The base .hero-balance background is Classic Green. Each design class
+   below overrides it with its own gradient. Light designs switch the
+   card text to dark ink; sunny designs get a soft shadow so white text
+   stays readable on the light end of the gradient. */
+.card-classic { background: linear-gradient(135deg, #22c55e 0%, #16a34a 35%, #15803d 65%, #14532d 100%); }
+.card-gold { background: linear-gradient(135deg, #f7c948 0%, #eab308 35%, #a16207 70%, #713f12 100%); }
+.card-platinum { background: linear-gradient(135deg, #f9fafb 0%, #e5e7eb 35%, #d1d5db 65%, #9ca3af 100%); }
+.card-obsidian { background: linear-gradient(135deg, #1f2937 0%, #111827 40%, #0f172a 70%, #000000 100%); }
+.card-diamond { background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 35%, #bae6fd 65%, #7dd3fc 100%); }
+.card-football { background: repeating-linear-gradient(90deg, rgba(255,255,255,0.07) 0 42px, transparent 42px 84px), linear-gradient(135deg, #166534 0%, #15803d 40%, #16a34a 70%, #22c55e 100%); }
+.card-golf { background: repeating-linear-gradient(45deg, rgba(255,255,255,0.06) 0 26px, transparent 26px 52px), linear-gradient(135deg, #14532d 0%, #166534 40%, #15803d 70%, #16a34a 100%); }
+.card-spring { background: linear-gradient(135deg, #f9a8d4 0%, #f472b6 35%, #ec4899 65%, #be185d 100%); }
+.card-summer { background: linear-gradient(135deg, #fcd34d 0%, #fbbf24 35%, #f59e0b 65%, #d97706 100%); }
+.card-autumn { background: linear-gradient(135deg, #fb923c 0%, #f97316 35%, #ea580c 65%, #9a3412 100%); }
+.card-winter { background: linear-gradient(135deg, #bfdbfe 0%, #93c5fd 35%, #60a5fa 65%, #2563eb 100%); }
+.card-christmas { background: linear-gradient(135deg, #dc2626 0%, #991b1b 40%, #166534 70%, #14532d 100%); }
+.card-newyear { background: linear-gradient(135deg, #111827 0%, #1f2937 35%, #78350f 65%, #b45309 100%); }
+/* Light designs: dark card text so the chip, number, balance, and holder stay readable. */
+.hero-balance.card-platinum, .hero-balance.card-diamond { color: #1f2937; }
+.hero-balance.card-diamond { color: #0c4a6e; }
+.hero-balance.card-platinum .bank-tag, .hero-balance.card-diamond .bank-tag { border-color: rgba(0,0,0,0.35); }
+/* Sunny designs: a soft shadow keeps white text readable on the light end. */
+.hero-balance.card-gold, .hero-balance.card-spring, .hero-balance.card-summer, .hero-balance.card-autumn, .hero-balance.card-winter { text-shadow: 0 1px 3px rgba(0,0,0,0.30); }
+/* Foil and sheen: a slow moving shine for Gold, New Year, and Diamond, a
+   still sheen for Obsidian. Disabled for reduced motion below. */
+.card-shimmer { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; }
+.hero-balance.card-gold .card-shimmer, .hero-balance.card-newyear .card-shimmer {
+  opacity: 1;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%);
+  background-size: 250% 100%;
+  animation: foilSweep 6s ease-in-out infinite;
+}
+.hero-balance.card-diamond .card-shimmer {
+  opacity: 1;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.55) 50%, transparent 65%);
+  background-size: 250% 100%;
+  animation: foilSweep 9s ease-in-out infinite;
+}
+.hero-balance.card-obsidian .card-shimmer {
+  opacity: 1;
+  background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.10) 50%, transparent 60%);
+}
+@keyframes foilSweep { 0% { background-position: 120% 0; } 50% { background-position: -20% 0; } 100% { background-position: 120% 0; } }
+
+/* ---------- Card design picker ---------- */
+.design-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
+.design-pick {
+  display: flex; flex-direction: column; gap: 8px; align-items: stretch; text-align: left;
+  border: 1px solid var(--line); border-radius: var(--radius-md); padding: 12px;
+  background: var(--surface);
+}
+.design-pick.on { border-color: var(--green); background: var(--green-soft); }
+.design-pick.locked { opacity: 0.8; }
+.design-swatch { display: block; height: 64px; border-radius: 10px; position: relative; overflow: hidden; }
+.design-swatch .design-lock {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: rgba(0,0,0,0.28); color: #fff;
+}
+.design-swatch .design-lock svg { width: 22px; height: 22px; }
+.design-name { font-weight: 700; font-size: 14px; }
+.design-note { font-size: 12.5px; color: var(--muted); }
+
+/* ---------- Savings goals ---------- */
+.goal-card { padding: 16px; margin-bottom: 12px; }
+.goal-top { display: flex; align-items: center; gap: 12px; }
+.goal-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #fff; flex-shrink: 0; }
+.goal-ico svg { width: 20px; height: 20px; }
+.goal-main { flex: 1; min-width: 0; }
+.goal-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.goal-amt { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.goal-amt b { color: var(--ink); }
+.goal-bar { margin-top: 12px; }
+.goal-add-row { display: flex; gap: 8px; margin-top: 12px; }
+.goal-add-row .input { flex: 1; min-width: 0; }
+.goal-add-row .btn { flex-shrink: 0; }
+.goal-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.goal-foot .spacer { flex: 1; }
+.color-pick-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.color-pick { width: 34px; height: 34px; border-radius: 50%; border: 2px solid transparent; }
+.color-pick.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--green); }
+
+/* ---------- Vouchers ---------- */
+.voucher-card { padding: 16px; margin-bottom: 12px; }
+.voucher-top { display: flex; align-items: center; gap: 12px; }
+.voucher-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); flex-shrink: 0; }
+.voucher-ico svg { width: 20px; height: 20px; }
+.voucher-thumb { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+.voucher-main { flex: 1; min-width: 0; }
+.voucher-code { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.voucher-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.voucher-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.voucher-foot .spacer { flex: 1; }
+.voucher-video { width: 100%; border-radius: var(--radius-md); background: #000; margin-top: 12px; }
+.voucher-scan-box { margin-top: 12px; }
+
+/* ---------- Confetti (goal reached) ---------- */
+.confetti-piece { position: fixed; top: -12px; z-index: 400; width: 8px; height: 14px; pointer-events: none; animation: confettiFall 2.6s ease-in forwards; }
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(720deg); opacity: 0.7; }
+}
 
 /* ---------- KPI cards ---------- */
 .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -463,11 +566,12 @@ html.dark .wn-ver { color: var(--green); }
 .terms-doc p, .terms-doc li { color: var(--muted); margin: 6px 0; }
 .terms-doc ul, .terms-doc ol { padding-left: 20px; }
 
-/* ---------- Bottom nav (mobile) ---------- */
+/* ---------- Bottom nav (mobile) ----------
+   The bar must stay fully opaque: a translucent background let page text
+   show through it in dark mode, so the blur and the 92% mix are gone. */
 .bottom-nav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  background: var(--surface);
   border-top: 1px solid var(--line);
   display: none;
 }
@@ -525,6 +629,8 @@ html.dark .bottom-nav a.on { color: var(--green); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .view.active { animation: none; }
+  .card-shimmer { animation: none !important; }
+  .confetti-piece { display: none !important; }
 }
 
 /* ---------- Maintenance timer ---------- */
@@ -740,6 +846,7 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
     <div class="hero">
       <div class="hero-balance">
         <span class="bank-shine" aria-hidden="true"></span>
+        <span class="card-shimmer" aria-hidden="true"></span>
         <div class="bank-top">
           <span class="hero-logo"><img src="logo-green-tile.png" alt=""></span>
           <span class="bank-brand">NES Finance</span>
@@ -782,6 +889,16 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
     </div>
     <div class="section">
       <div class="card budget-card" id="budgetCard"></div>
+    </div>
+    <div class="section">
+      <div class="section-head">
+        <h2 data-i18n="Savings">Savings</h2>
+        <a href="#savings" data-i18n="See all">See all</a>
+      </div>
+      <div class="card" id="savingsHomeCard" style="padding: 20px;"></div>
+    </div>
+    <div class="section">
+      <div class="card" id="voucherHomeCard" style="padding: 16px 20px;"></div>
     </div>
     <div class="section">
       <div class="section-head">
@@ -945,6 +1062,98 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
     </div>
   </section>
 
+  <!-- ================= SAVINGS ================= -->
+  <section class="view" id="view-savings">
+    <div class="view-head">
+      <h1 data-i18n="Savings goals">Savings goals</h1>
+      <p data-i18n="Set a target, move money into it, and watch it fill up. Money in a goal is not spending, it is still yours.">Set a target, move money into it, and watch it fill up. Money in a goal is not spending, it is still yours.</p>
+    </div>
+    <div class="card" id="savingsSummaryCard" style="padding: 20px; margin-bottom: 16px;"></div>
+    <div class="section" style="margin-top: 0;">
+      <div class="section-head">
+        <h2 data-i18n="Your goals">Your goals</h2>
+      </div>
+      <div id="goalList"></div>
+    </div>
+    <div class="card form-card" style="max-width: 560px; margin-top: 8px;">
+      <h2 style="font-size: 18px; margin-bottom: 14px;" data-i18n="Create a goal">Create a goal</h2>
+      <form id="goalForm">
+        <div class="field">
+          <label class="lbl" for="goalName" data-i18n="Goal name">Goal name</label>
+          <input class="input" id="goalName" type="text" maxlength="60" data-i18n-ph="What are you saving for?" placeholder="What are you saving for?">
+        </div>
+        <div class="field">
+          <label class="lbl" for="goalTarget" data-i18n="Target amount (MMK)">Target amount (MMK)</label>
+          <input class="input num" id="goalTarget" type="text" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="field">
+          <p class="lbl" data-i18n="Icon">Icon</p>
+          <div class="cat-grid" id="goalCatGrid"></div>
+        </div>
+        <div class="field">
+          <p class="lbl" data-i18n="Color">Color</p>
+          <div class="color-pick-row" id="goalColorRow"></div>
+        </div>
+        <button class="btn block" type="submit" data-i18n="Create goal">Create goal</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= VOUCHERS ================= -->
+  <section class="view" id="view-vouchers">
+    <div class="view-head">
+      <h1 data-i18n="Vouchers">Vouchers</h1>
+      <p data-i18n="Scan a voucher with the camera, upload a photo of it, or enter the code by hand. Redeem it and the value becomes income.">Scan a voucher with the camera, upload a photo of it, or enter the code by hand. Redeem it and the value becomes income.</p>
+    </div>
+    <div class="card form-card" style="max-width: 560px; margin-bottom: 16px;">
+      <h2 style="font-size: 18px; margin-bottom: 14px;" data-i18n="Add a voucher">Add a voucher</h2>
+      <div class="toolbar-row">
+        <button class="btn" type="button" id="voucherScanBtn" data-i18n="Scan with camera">Scan with camera</button>
+        <button class="btn ghost" type="button" id="voucherPhotoBtn" data-i18n="Upload a photo">Upload a photo</button>
+      </div>
+      <input type="file" id="voucherPhotoInput" accept="image/*" class="hidden" aria-label="Voucher photo">
+      <div id="voucherScanner" class="voucher-scan-box hidden">
+        <video id="voucherVideo" class="voucher-video" playsinline muted></video>
+        <canvas id="voucherCanvas" class="hidden"></canvas>
+        <p class="note" id="voucherScanStatus" style="margin-top: 8px;" data-i18n="Point the camera at a voucher QR code.">Point the camera at a voucher QR code.</p>
+        <div class="toolbar-row" style="margin-top: 10px;">
+          <button class="btn ghost small" type="button" id="voucherScanStopBtn" data-i18n="Stop scanning">Stop scanning</button>
+        </div>
+      </div>
+      <form id="voucherForm" style="margin-top: 16px;">
+        <div class="field">
+          <label class="lbl" for="voucherCode" data-i18n="Voucher code">Voucher code</label>
+          <input class="input" id="voucherCode" type="text" maxlength="80">
+        </div>
+        <div class="field">
+          <label class="lbl" for="voucherValue" data-i18n="Value (MMK)">Value (MMK)</label>
+          <input class="input num" id="voucherValue" type="text" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="field">
+          <label class="lbl" for="voucherNote" data-i18n="Note (optional)">Note (optional)</label>
+          <input class="input" id="voucherNote" type="text" maxlength="120">
+        </div>
+        <div id="voucherPhotoPreview" class="hidden" style="margin-bottom: 14px;"></div>
+        <button class="btn block" type="submit" data-i18n="Save voucher">Save voucher</button>
+      </form>
+    </div>
+    <div class="section" style="margin-top: 0;">
+      <div class="section-head">
+        <h2 data-i18n="Your vouchers">Your vouchers</h2>
+      </div>
+      <div id="voucherList"></div>
+    </div>
+  </section>
+
+  <!-- ================= CARD DESIGN ================= -->
+  <section class="view" id="view-carddesign">
+    <div class="view-head">
+      <h1 data-i18n="Card design">Card design</h1>
+      <p data-i18n="Pick a design for your bank card. Milestone designs unlock as your total saved grows. Theme designs are free to pick.">Pick a design for your bank card. Milestone designs unlock as your total saved grows. Theme designs are free to pick.</p>
+    </div>
+    <div id="cardDesignBody"></div>
+  </section>
+
   <!-- ================= ACCOUNT ================= -->
   <section class="view" id="view-account">
     <div class="view-head">
@@ -984,6 +1193,27 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
       </div>
       <div class="set-row">
         <div class="set-main">
+          <p class="set-title" data-i18n="Card design">Card design</p>
+          <p class="set-sub" id="settingsCardSub"></p>
+        </div>
+        <a class="btn ghost small" href="#carddesign" data-i18n="Change">Change</a>
+      </div>
+      <div class="set-row">
+        <div class="set-main">
+          <p class="set-title" data-i18n="Savings goals">Savings goals</p>
+          <p class="set-sub" id="settingsSavingsSub"></p>
+        </div>
+        <a class="btn ghost small" href="#savings" data-i18n="Open savings">Open savings</a>
+      </div>
+      <div class="set-row">
+        <div class="set-main">
+          <p class="set-title" data-i18n="Vouchers">Vouchers</p>
+          <p class="set-sub" id="settingsVoucherSub"></p>
+        </div>
+        <a class="btn ghost small" href="#vouchers" data-i18n="Open vouchers">Open vouchers</a>
+      </div>
+      <div class="set-row">
+        <div class="set-main">
           <p class="set-title" data-i18n="My account">My account</p>
           <p class="set-sub" id="settingsAccountSub"></p>
         </div>
@@ -998,7 +1228,7 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
       <div class="set-row">
         <div class="set-main">
           <p class="set-title" data-i18n="Clear all data">Clear all data</p>
-          <p class="set-sub" data-i18n="Delete every transaction, budget, coffee record and account from this device. This cannot be undone.">Delete every transaction, budget, coffee record and account from this device. This cannot be undone.</p>
+          <p class="set-sub" data-i18n="Delete every transaction, budget, savings goal, voucher, coffee record and account from this device. This cannot be undone.">Delete every transaction, budget, savings goal, voucher, coffee record and account from this device. This cannot be undone.</p>
         </div>
         <button class="btn danger small" type="button" id="clearDataBtn" data-i18n="Clear data">Clear data</button>
       </div>
@@ -1256,11 +1486,12 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
 
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 
 <script>
 'use strict';
 /* ================================================================
-   NES Finance v1.0.2 - single-file MMK expense tracker.
+   NES Finance v1.0.3 - single-file MMK expense tracker.
    Table of contents (deep modules, one rule lives in one place):
    - Core: constants, helpers, settings, language, theme, toast,
      router, boot screen, Terms gate, What's New, maintenance timer.
@@ -1270,27 +1501,37 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
    - Avatars: 8 animal faces, same set as NES:Sudoku.
    - Account: on-device accounts, same system as NES:Sudoku.
      Every transaction and coffee carries the account id.
-   - Dashboard: hero balance, KPIs, budget card, category donut
-     and bars, recent transactions.
-   - CardTilt: bank card 3D tilt on drag, spring back on release.
-   - Transactions: search, filters, list, edit and delete.
-   - Add: expense and income form, category picker, save.
-   - Import: Excel and CSV via SheetJS, KBZPay Excel/CSV/PDF via
-     PDF.js text extraction, column mapping, review, duplicates.
-   - Budget: monthly budget and per-category budgets.
-   - Export: download all data as .xlsx or .csv.
-   - Coffee: buy the creator a cup of coffee, saved on-device only.
+   - CardDesigns: bank card designs. Milestone designs unlock from
+     total saved (income minus expenses); theme designs are free.
+     The choice is stored on the account record.
+   - Savings: savings goals. A contribution is a 'savings'
+     transaction, so it lowers the available balance but never
+     counts as spending. Goals are per account.
+   - Vouchers: voucher records. Scan with the camera, upload a
+     photo, or enter the code by hand. Redeem once as income.
+   - Dashboard: home totals, budget card, breakdown, recent list.
+     Available balance is income minus expenses minus savings;
+     total saved is income minus expenses.
+   - CardTilt: drag the bank card to tilt it in 3D.
+   - Transactions, Add, Import, Budget, Export, Settings, Coffee:
+     the rest of the app, unchanged in shape since v1.0.2.
    - App: startup wiring. Calls each module's init, then Core.
    No sample or demo data: a new account starts completely empty.
    ================================================================ */
 const Core = (() => {
 /* Version rule: bump the version on every deployment. Patch number for fixes, minor number for new features. */
 /* Rule for future updates: add a new WHATS_NEW entry and bump APP_VERSION, the dialog appears by itself after the update. */
-const APP_VERSION = '1.0.2';
+const APP_VERSION = '1.0.3';
 const TERMS_VERSION = '1.1';
 /* Maintenance mode: set MAINTENANCE = true and deploy to show maintenance during an update, then deploy the new version with MAINTENANCE = false to go live. */
-const MAINTENANCE = false;
+const MAINTENANCE = true;
 const WHATS_NEW = {
+  '1.0.3': [
+    'Five new card designs unlock as you save, plus eight free theme designs: Football, Golf, four Seasons, Christmas, and New Year.',
+    'Savings goals are here: set a target, add money to it, and watch it fill up.',
+    'Vouchers are here: scan with the camera, upload a photo, or enter the code by hand, then redeem them as income.',
+    'The bottom nav is now fully solid in dark mode, so no text shows through it.'
+  ],
   '1.0.2': [
     'Accounts are here: sign up or sign in on this device, each account keeps its own transactions and coffees.',
     'The bank card now shows your account name as the card holder. Guests see GUEST.',
@@ -1312,6 +1553,7 @@ const WHATS_NEW = {
 };
 /* Patch Notes dates, one per version in WHATS_NEW. Newest version is listed first in the Patch Notes view. */
 const PATCH_DATES = {
+  '1.0.3': '10 Dec 2026',
   '1.0.2': '10 Dec 2026',
   '1.0.1': '10 Dec 2026',
   '1.0.0': '9 Dec 2026'
@@ -1440,7 +1682,6 @@ const I18N_EN = {
   'Your Finance records live on this device, under your account.': 'Your Finance records live on this device, under your account.',
   'Your records are saved on this device.': 'Your records are saved on this device.',
   'Transactions and your account are saved in this browser only. Nothing is sent to a server.': 'Transactions and your account are saved in this browser only. Nothing is sent to a server.',
-  'Delete every transaction, budget, coffee record and account from this device. This cannot be undone.': 'Delete every transaction, budget, coffee record and account from this device. This cannot be undone.',
   'Create an account': 'Create an account', 'Sign in': 'Sign in', 'Sign up': 'Sign up', 'Sign out': 'Sign out',
   'Name': 'Name', 'Phone or email': 'Phone or email', 'Password': 'Password',
   'Already have an account? Sign in': 'Already have an account? Sign in', 'No account yet? Sign up': 'No account yet? Sign up',
@@ -1456,6 +1697,47 @@ const I18N_EN = {
   'Choose your avatar': 'Choose your avatar',
   'Fox': 'Fox', 'Panda': 'Panda', 'Cat': 'Cat', 'Owl': 'Owl', 'Rabbit': 'Rabbit', 'Tiger': 'Tiger', 'Frog': 'Frog', 'Bird': 'Bird',
   'Total transactions': 'Total transactions', 'Total income': 'Total income', 'Total spent': 'Total spent', 'Current balance': 'Current balance',
+  'Total saved': 'Total saved',
+  'Card design': 'Card design', 'Change': 'Change',
+  'Milestone designs': 'Milestone designs', 'Theme designs': 'Theme designs',
+  'Free': 'Free', 'Unlocked': 'Unlocked', 'Save': 'Save', 'to unlock': 'to unlock',
+  'New card design unlocked:': 'New card design unlocked:', 'Card design changed to': 'Card design changed to',
+  'Classic Green': 'Classic Green', 'Gold': 'Gold', 'Platinum': 'Platinum', 'Obsidian': 'Obsidian', 'Diamond': 'Diamond',
+  'Football': 'Football', 'Golf': 'Golf', 'Spring': 'Spring', 'Summer': 'Summer', 'Autumn': 'Autumn', 'Winter': 'Winter', 'Christmas': 'Christmas', 'New Year': 'New Year',
+  'Milestone designs unlock as your total saved grows. Theme designs are free to pick.': 'Milestone designs unlock as your total saved grows. Theme designs are free to pick.',
+  'Pick a design for your bank card. Milestone designs unlock as your total saved grows. Theme designs are free to pick.': 'Pick a design for your bank card. Milestone designs unlock as your total saved grows. Theme designs are free to pick.',
+  'Savings': 'Savings', 'Savings goals': 'Savings goals', 'Open savings': 'Open savings',
+  'Set a target, move money into it, and watch it fill up. Money in a goal is not spending, it is still yours.': 'Set a target, move money into it, and watch it fill up. Money in a goal is not spending, it is still yours.',
+  'Your goals': 'Your goals', 'Create a goal': 'Create a goal', 'Create goal': 'Create goal', 'Goal name': 'Goal name',
+  'What are you saving for?': 'What are you saving for?', 'Target amount (MMK)': 'Target amount (MMK)',
+  'Icon': 'Icon', 'Color': 'Color', 'goals': 'goals', 'saved': 'saved', 'No goals yet': 'No goals yet',
+  'in goals': 'in goals', 'available': 'available',
+  'No savings goals yet.': 'No savings goals yet.', 'Create your first goal below and start moving money into it.': 'Create your first goal below and start moving money into it.',
+  'Add to goal': 'Add to goal', 'Amount to add': 'Amount to add', 'Completed': 'Completed',
+  'Goal reached. You can keep adding if you like.': 'Goal reached. You can keep adding if you like.',
+  'Goal reached:': 'Goal reached:', 'Added to': 'Added to',
+  'Please enter a goal name.': 'Please enter a goal name.', 'Please enter a target greater than 0.': 'Please enter a target greater than 0.',
+  'Goal created.': 'Goal created.', 'Goal deleted.': 'Goal deleted.',
+  'Delete this goal? Its saved money returns to your available balance.': 'Delete this goal? Its saved money returns to your available balance.',
+  'Delete goal': 'Delete goal', 'Not enough available balance.': 'Not enough available balance.',
+  'Vouchers': 'Vouchers', 'Open vouchers': 'Open vouchers', 'vouchers': 'vouchers', 'No vouchers yet': 'No vouchers yet',
+  'Scan a voucher with the camera, upload a photo of it, or enter the code by hand. Redeem it and the value becomes income.': 'Scan a voucher with the camera, upload a photo of it, or enter the code by hand. Redeem it and the value becomes income.',
+  'Add a voucher': 'Add a voucher', 'Scan with camera': 'Scan with camera', 'Upload a photo': 'Upload a photo',
+  'Point the camera at a voucher QR code.': 'Point the camera at a voucher QR code.', 'Stop scanning': 'Stop scanning',
+  'Voucher code': 'Voucher code', 'Value (MMK)': 'Value (MMK)',
+  'Save voucher': 'Save voucher', 'Your vouchers': 'Your vouchers',
+  'No vouchers yet.': 'No vouchers yet.', 'Scan one with the camera, upload a photo, or enter the code above.': 'Scan one with the camera, upload a photo, or enter the code above.',
+  'No vouchers yet. Scan, upload, or enter a code.': 'No vouchers yet. Scan, upload, or enter a code.',
+  'Scan, upload, or enter a code.': 'Scan, upload, or enter a code.',
+  'unused': 'unused', 'Unused': 'Unused', 'Redeemed': 'Redeemed', 'Redeem': 'Redeem', 'Delete voucher': 'Delete voucher', 'All vouchers redeemed.': 'All vouchers redeemed.',
+  'Voucher saved.': 'Voucher saved.', 'Voucher deleted.': 'Voucher deleted.', 'Voucher redeemed:': 'Voucher redeemed:',
+  'This voucher was already redeemed.': 'This voucher was already redeemed.', 'Voucher': 'Voucher',
+  'Please enter a voucher code.': 'Please enter a voucher code.', 'Please enter a value greater than 0.': 'Please enter a value greater than 0.',
+  'Code found:': 'Code found:', 'No code found in this photo. Enter the code by hand.': 'No code found in this photo. Enter the code by hand.',
+  'Camera scanning is not available on this device. Use photo upload or enter the code by hand.': 'Camera scanning is not available on this device. Use photo upload or enter the code by hand.',
+  'This browser cannot read QR codes. Use photo upload or enter the code by hand.': 'This browser cannot read QR codes. Use photo upload or enter the code by hand.',
+  'Camera is not available. Use photo upload or enter the code by hand.': 'Camera is not available. Use photo upload or enter the code by hand.',
+  'Delete every transaction, budget, savings goal, voucher, coffee record and account from this device. This cannot be undone.': 'Delete every transaction, budget, savings goal, voucher, coffee record and account from this device. This cannot be undone.',
   'Before you use NES Finance, please read and agree to the terms.': 'Before you use NES Finance, please read and agree to the terms.',
   'The app runs fully on your device.': 'The app runs fully on your device.',
   'Your records stay on this device, nothing is sent to a server.': 'Your records stay on this device, nothing is sent to a server.',
@@ -1568,7 +1850,6 @@ const I18N_MY = {
   'Your Finance records live on this device, under your account.': 'သင့်ရဲ့ Finance မှတ်တမ်းတွေက ဒီစက်ပေါ်မှာ၊ သင့်အကောင့်အောက်မှာ ရှိပါတယ်။',
   'Your records are saved on this device.': 'သင့်မှတ်တမ်းတွေက ဒီစက်ပေါ်မှာ သိမ်းထားပါတယ်။',
   'Transactions and your account are saved in this browser only. Nothing is sent to a server.': 'ငွေစာရင်းတွေနဲ့ သင့်အကောင့်ကို ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။ ဆာဗာကို ဘာမှမပို့ပါဘူး။',
-  'Delete every transaction, budget, coffee record and account from this device. This cannot be undone.': 'ဒီစက်ပေါ်က ငွေစာရင်း၊ ဘတ်ဂျက်၊ ကော်ဖီမှတ်တမ်းနဲ့ အကောင့်အားလုံးကို ဖျက်ပါမယ်။ ပြန်ပြင်လို့ မရပါဘူး။',
   'Create an account': 'အကောင့် ဖွင့်မယ်', 'Sign in': 'အကောင့် ဝင်မယ်', 'Sign up': 'အကောင့် ဖွင့်မယ်', 'Sign out': 'အကောင့် ထွက်မယ်',
   'Name': 'နာမည်', 'Phone or email': 'ဖုန်း ဒါမှမဟုတ် အီးမေးလ်', 'Password': 'စကားဝှက်',
   'Already have an account? Sign in': 'အကောင့် ရှိပြီးသားလား? အကောင့် ဝင်မယ်', 'No account yet? Sign up': 'အကောင့် မရှိသေးဘူးလား? အကောင့် ဖွင့်မယ်',
@@ -1584,6 +1865,47 @@ const I18N_MY = {
   'Choose your avatar': 'ကိုယ့် avatar ရွေးပါ',
   'Fox': 'မြေခွေး', 'Panda': 'ပန်ဒါ', 'Cat': 'ကြောင်', 'Owl': 'ဇီးကွက်', 'Rabbit': 'ယုန်', 'Tiger': 'ကျား', 'Frog': 'ဖား', 'Bird': 'ငှက်',
   'Total transactions': 'ငွေစာရင်း စုစုပေါင်း', 'Total income': 'ဝင်ငွေ စုစုပေါင်း', 'Total spent': 'သုံးငွေ စုစုပေါင်း', 'Current balance': 'လက်ရှိ လက်ကျန်ငွေ',
+  'Total saved': 'စုဆောင်းငွေ စုစုပေါင်း',
+  'Card design': 'ကတ်ဒီဇိုင်း', 'Change': 'ပြောင်းမယ်',
+  'Milestone designs': 'မှတ်တိုင်ဒီဇိုင်းများ', 'Theme designs': 'အပြင်အဆင်ဒီဇိုင်းများ',
+  'Free': 'အခမဲ့', 'Unlocked': 'ဖွင့်ပြီးသား', 'Save': 'စုဆောင်းပါ', 'to unlock': 'ဖွင့်ဖို့',
+  'New card design unlocked:': 'ကတ်ဒီဇိုင်းအသစ် ဖွင့်ပါပြီ:', 'Card design changed to': 'ကတ်ဒီဇိုင်း ပြောင်းလိုက်ပါပြီ:',
+  'Classic Green': 'အစိမ်းရောင် ရိုးရာ', 'Gold': 'ရွှေရောင်', 'Platinum': 'ပလက်တီနမ်', 'Obsidian': 'အနက်ရောင် ကျောက်', 'Diamond': 'စိန်',
+  'Football': 'ဘောလုံး', 'Golf': 'ဂေါ့ဖ်', 'Spring': 'နွေဦး', 'Summer': 'နွေ', 'Autumn': 'ဆောင်းဦး', 'Winter': 'ဆောင်း', 'Christmas': 'ခရစ္စမတ်', 'New Year': 'နှစ်သစ်',
+  'Milestone designs unlock as your total saved grows. Theme designs are free to pick.': 'စုဆောင်းငွေ တိုးလာတာနဲ့အမျှ မှတ်တိုင်ဒီဇိုင်းတွေ ဖွင့်လာပါတယ်။ အပြင်အဆင်ဒီဇိုင်းတွေကတော့ အခမဲ့ ရွေးနိုင်ပါတယ်။',
+  'Pick a design for your bank card. Milestone designs unlock as your total saved grows. Theme designs are free to pick.': 'ဘဏ်ကတ်အတွက် ဒီဇိုင်းတစ်ခု ရွေးပါ။ စုဆောင်းငွေ တိုးလာတာနဲ့အမျှ မှတ်တိုင်ဒီဇိုင်းတွေ ဖွင့်လာပါတယ်။ အပြင်အဆင်ဒီဇိုင်းတွေကတော့ အခမဲ့ ရွေးနိုင်ပါတယ်။',
+  'Savings': 'စုဆောင်းငွေ', 'Savings goals': 'စုဆောင်းမှု ပန်းတိုင်များ', 'Open savings': 'စုဆောင်းငွေ ဖွင့်မယ်',
+  'Set a target, move money into it, and watch it fill up. Money in a goal is not spending, it is still yours.': 'ပန်းတိုင် သတ်မှတ်ပါ၊ ငွေထည့်ပါ၊ ပြည့်လာတာကို ကြည့်ပါ။ ပန်းတိုင်ထဲက ငွေက သုံးငွေ မဟုတ်ပါဘူး၊ သင့်ငွေပဲ ဖြစ်ပါတယ်။',
+  'Your goals': 'သင့်ပန်းတိုင်များ', 'Create a goal': 'ပန်းတိုင် ဖန်တီးမယ်', 'Create goal': 'ပန်းတိုင် ဖန်တီးမယ်', 'Goal name': 'ပန်းတိုင်နာမည်',
+  'What are you saving for?': 'ဘာအတွက် စုနေတာလဲ?', 'Target amount (MMK)': 'ပန်းတိုင်ပမာဏ (ကျပ်)',
+  'Icon': 'ပုံသင်္ကေတ', 'Color': 'အရောင်', 'goals': 'ပန်းတိုင်များ', 'saved': 'စုဆောင်းပြီး', 'No goals yet': 'ပန်းတိုင် မရှိသေးပါဘူး',
+  'in goals': 'ပန်းတိုင်တွေထဲမှာ', 'available': 'သုံးနိုင်ငွေ',
+  'No savings goals yet.': 'စုဆောင်းမှု ပန်းတိုင် မရှိသေးပါဘူး။', 'Create your first goal below and start moving money into it.': 'အောက်မှာ ပထမဆုံး ပန်းတိုင် ဖန်တီးပြီး ငွေစထည့်ပါ။',
+  'Add to goal': 'ပန်းတိုင်ထဲ ထည့်မယ်', 'Amount to add': 'ထည့်မယ့်ပမာဏ', 'Completed': 'ပြီးပါပြီ',
+  'Goal reached. You can keep adding if you like.': 'ပန်းတိုင် ပြည့်ပါပြီ။ ဆက်ထည့်ချင်လည်း ရပါတယ်။',
+  'Goal reached:': 'ပန်းတိုင် ပြည့်ပါပြီ:', 'Added to': 'ထည့်ပြီးပါပြီ:',
+  'Please enter a goal name.': 'ပန်းတိုင်နာမည် ထည့်ပေးပါ။', 'Please enter a target greater than 0.': 'ပန်းတိုင်ပမာဏကို ၀ ထက် ကြီးအောင် ထည့်ပေးပါ။',
+  'Goal created.': 'ပန်းတိုင် ဖန်တီးပြီးပါပြီ။', 'Goal deleted.': 'ပန်းတိုင် ဖျက်ပြီးပါပြီ။',
+  'Delete this goal? Its saved money returns to your available balance.': 'ဒီပန်းတိုင်ကို ဖျက်မလား? ထည့်ထားတဲ့ ငွေက သုံးနိုင်ငွေထဲ ပြန်ရောက်သွားပါမယ်။',
+  'Delete goal': 'ပန်းတိုင် ဖျက်မယ်', 'Not enough available balance.': 'သုံးနိုင်ငွေ မလုံလောက်ပါဘူး။',
+  'Vouchers': 'ဘောက်ချာများ', 'Open vouchers': 'ဘောက်ချာများ ဖွင့်မယ်', 'vouchers': 'ဘောက်ချာများ', 'No vouchers yet': 'ဘောက်ချာ မရှိသေးပါဘူး',
+  'Scan a voucher with the camera, upload a photo of it, or enter the code by hand. Redeem it and the value becomes income.': 'ဘောက်ချာကို ကင်မရာနဲ့ စကင်ဖတ်ပါ၊ ဓာတ်ပုံ တင်ပါ၊ ဒါမှမဟုတ် ကုဒ်ကို ကိုယ်တိုင် ထည့်ပါ။ ရွေးယူလိုက်ရင် တန်ဖိုးက ဝင်ငွေ ဖြစ်သွားပါတယ်။',
+  'Add a voucher': 'ဘောက်ချာ ထည့်မယ်', 'Scan with camera': 'ကင်မရာနဲ့ စကင်ဖတ်မယ်', 'Upload a photo': 'ဓာတ်ပုံ တင်မယ်',
+  'Point the camera at a voucher QR code.': 'ကင်မရာကို ဘောက်ချာ QR ကုဒ်ဘက် ချိန်ပါ။', 'Stop scanning': 'စကင်ဖတ်တာ ရပ်မယ်',
+  'Voucher code': 'ဘောက်ချာကုဒ်', 'Value (MMK)': 'တန်ဖိုး (ကျပ်)',
+  'Save voucher': 'ဘောက်ချာ သိမ်းမယ်', 'Your vouchers': 'သင့်ဘောက်ချာများ',
+  'No vouchers yet.': 'ဘောက်ချာ မရှိသေးပါဘူး။', 'Scan one with the camera, upload a photo, or enter the code above.': 'ကင်မရာနဲ့ စကင်ဖတ်ပါ၊ ဓာတ်ပုံ တင်ပါ၊ ဒါမှမဟုတ် အပေါ်မှာ ကုဒ် ထည့်ပါ။',
+  'No vouchers yet. Scan, upload, or enter a code.': 'ဘောက်ချာ မရှိသေးပါဘူး။ စကင်ဖတ်ပါ၊ တင်ပါ၊ ဒါမှမဟုတ် ကုဒ် ထည့်ပါ။',
+  'Scan, upload, or enter a code.': 'စကင်ဖတ်ပါ၊ တင်ပါ၊ ဒါမှမဟုတ် ကုဒ် ထည့်ပါ။',
+  'unused': 'ခု မသုံးရသေးဘူး', 'Unused': 'မသုံးရသေးဘူး', 'Redeemed': 'ရွေးယူပြီးသား', 'Redeem': 'ရွေးယူမယ်', 'Delete voucher': 'ဘောက်ချာ ဖျက်မယ်', 'All vouchers redeemed.': 'ဘောက်ချာအားလုံး ရွေးယူပြီးပါပြီ။',
+  'Voucher saved.': 'ဘောက်ချာ သိမ်းပြီးပါပြီ။', 'Voucher deleted.': 'ဘောက်ချာ ဖျက်ပြီးပါပြီ။', 'Voucher redeemed:': 'ဘောက်ချာ ရွေးယူပြီးပါပြီ:',
+  'This voucher was already redeemed.': 'ဒီဘောက်ချာကို ရွေးယူပြီးသားပါ။', 'Voucher': 'ဘောက်ချာ',
+  'Please enter a voucher code.': 'ဘောက်ချာကုဒ် ထည့်ပေးပါ။', 'Please enter a value greater than 0.': 'တန်ဖိုးကို ၀ ထက် ကြီးအောင် ထည့်ပေးပါ။',
+  'Code found:': 'ကုဒ် တွေ့ပါပြီ:', 'No code found in this photo. Enter the code by hand.': 'ဒီဓာတ်ပုံမှာ ကုဒ် မတွေ့ပါဘူး။ ကုဒ်ကို ကိုယ်တိုင် ထည့်ပါ။',
+  'Camera scanning is not available on this device. Use photo upload or enter the code by hand.': 'ဒီစက်မှာ ကင်မရာနဲ့ စကင်ဖတ်လို့ မရပါဘူး။ ဓာတ်ပုံ တင်ပါ၊ ဒါမှမဟုတ် ကုဒ်ကို ကိုယ်တိုင် ထည့်ပါ။',
+  'This browser cannot read QR codes. Use photo upload or enter the code by hand.': 'ဒီ browser က QR ကုဒ်ကို ဖတ်လို့ မရပါဘူး။ ဓာတ်ပုံ တင်ပါ၊ ဒါမှမဟုတ် ကုဒ်ကို ကိုယ်တိုင် ထည့်ပါ။',
+  'Camera is not available. Use photo upload or enter the code by hand.': 'ကင်မရာ မရနိုင်ပါဘူး။ ဓာတ်ပုံ တင်ပါ၊ ဒါမှမဟုတ် ကုဒ်ကို ကိုယ်တိုင် ထည့်ပါ။',
+  'Delete every transaction, budget, savings goal, voucher, coffee record and account from this device. This cannot be undone.': 'ဒီစက်ပေါ်က ငွေစာရင်း၊ ဘတ်ဂျက်၊ စုဆောင်းမှု ပန်းတိုင်၊ ဘောက်ချာ၊ ကော်ဖီမှတ်တမ်းနဲ့ အကောင့်အားလုံးကို ဖျက်ပါမယ်။ ပြန်ပြင်လို့ မရပါဘူး။',
   'Before you use NES Finance, please read and agree to the terms.': 'NES Finance ကို မသုံးခင် စည်းမျဉ်းများကို ဖတ်ပြီး သဘောတူပေးပါ။',
   'The app runs fully on your device.': 'အက်ပ်က သင့်စက်ပေါ်မှာ အပြည့်အဝ အလုပ်လုပ်ပါတယ်။',
   'Your records stay on this device, nothing is sent to a server.': 'သင့်မှတ်တမ်းတွေက ဒီစက်ပေါ်မှာပဲ ရှိပါတယ်၊ ဆာဗာကို ဘာမှမပို့ပါဘူး။',
@@ -1677,7 +1999,7 @@ function toast(msg) {
 }
 
 /* ---------------- Router ---------------- */
-const ROUTES = ['home', 'transactions', 'add', 'import', 'account', 'budget', 'settings', 'terms', 'cookies', 'contact', 'coffee', 'patchnotes'];
+const ROUTES = ['home', 'transactions', 'add', 'import', 'account', 'budget', 'settings', 'terms', 'cookies', 'contact', 'coffee', 'patchnotes', 'savings', 'vouchers', 'carddesign'];
 let currentRoute = 'home';
 function route() {
   const hash = (location.hash || '#home').replace(/^#/, '');
@@ -1693,6 +2015,9 @@ function route() {
   if (name === 'coffee') Coffee.renderList();
   if (name === 'patchnotes') renderPatchNotes();
   if (name === 'account') Account.render();
+  if (name === 'savings') Savings.render();
+  if (name === 'vouchers') Vouchers.render();
+  if (name === 'carddesign') CardDesigns.render();
 }
 
 /* ---------------- Loading screen ---------------- */
@@ -1878,16 +2203,20 @@ const Icons = (() => {
 /* ---------------- Store: IndexedDB with localStorage fallback ---------------- */
 const Store = (() => {
   const DB_NAME = 'nes-finance-db';
-  const DB_VERSION = 2;
+  const DB_VERSION = 3;
   const LS_TX = 'nes_finance_tx';
   const LS_COFFEE = 'nes_finance_coffees';
   const LS_ACCOUNTS = 'nes_finance_accounts';
+  const LS_GOALS = 'nes_finance_goals';
+  const LS_VOUCHERS = 'nes_finance_vouchers';
   let db = null, useLS = false, ready = false;
   let readyResolve;
   const readyPromise = new Promise(r => { readyResolve = r; });
   function lsKey(storeName) {
     if (storeName === 'accounts') return LS_ACCOUNTS;
     if (storeName === 'coffees') return LS_COFFEE;
+    if (storeName === 'goals') return LS_GOALS;
+    if (storeName === 'vouchers') return LS_VOUCHERS;
     return LS_TX;
   }
   function lsGet(key) {
@@ -1909,6 +2238,8 @@ const Store = (() => {
       if (!d.objectStoreNames.contains('transactions')) d.createObjectStore('transactions', { keyPath: 'id' });
       if (!d.objectStoreNames.contains('coffees')) d.createObjectStore('coffees', { keyPath: 'id' });
       if (!d.objectStoreNames.contains('accounts')) d.createObjectStore('accounts', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('goals')) d.createObjectStore('goals', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('vouchers')) d.createObjectStore('vouchers', { keyPath: 'id' });
     };
     req.onsuccess = () => { opened = true; clearTimeout(timer); db = req.result; ready = true; readyResolve(); };
     req.onerror = () => { opened = true; clearTimeout(timer); useLS = true; ready = true; readyResolve(); };
@@ -1969,11 +2300,13 @@ const Store = (() => {
   }
   async function clearAll() {
     await readyPromise;
-    if (useLS) { lsSet(LS_TX, []); lsSet(LS_COFFEE, []); lsSet(LS_ACCOUNTS, []); return; }
+    if (useLS) { lsSet(LS_TX, []); lsSet(LS_COFFEE, []); lsSet(LS_ACCOUNTS, []); lsSet(LS_GOALS, []); lsSet(LS_VOUCHERS, []); return; }
     try { await idbOp('transactions', 'readwrite', st => st.clear()); } catch (e) {}
     try { await idbOp('coffees', 'readwrite', st => st.clear()); } catch (e) {}
     try { await idbOp('accounts', 'readwrite', st => st.clear()); } catch (e) {}
-    lsSet(LS_TX, []); lsSet(LS_COFFEE, []); lsSet(LS_ACCOUNTS, []);
+    try { await idbOp('goals', 'readwrite', st => st.clear()); } catch (e) {}
+    try { await idbOp('vouchers', 'readwrite', st => st.clear()); } catch (e) {}
+    lsSet(LS_TX, []); lsSet(LS_COFFEE, []); lsSet(LS_ACCOUNTS, []); lsSet(LS_GOALS, []); lsSet(LS_VOUCHERS, []);
   }
   return { init, ready: () => readyPromise, getAll, get, put, remove, clearAll, usingFallback: () => useLS };
 })();
@@ -2059,11 +2392,13 @@ const Account = (() => {
   let current = null;
   let formMode = 'signin';
   function guestRecord() {
-    return { id: 'guest', name: '', contact: '', passHash: '', createdAt: '', avatar: 'fox' };
+    return { id: 'guest', name: '', contact: '', passHash: '', createdAt: '', avatar: 'fox', cardDesign: 'classic', designsSeen: [] };
   }
   function normalize(acc) {
     if (!acc) return guestRecord();
     if (Avatars.KEYS.indexOf(acc.avatar) < 0) acc.avatar = 'fox';
+    if (!acc.cardDesign) acc.cardDesign = 'classic';
+    if (!Array.isArray(acc.designsSeen)) acc.designsSeen = [];
     return acc;
   }
   function normContact(s) { return String(s || '').trim().toLowerCase(); }
@@ -2109,7 +2444,8 @@ const Account = (() => {
     const list = (await Store.getAll('transactions')).filter(x => x.accountId === accountId());
     const income = list.filter(x => x.type === 'income').reduce((a, x) => a + (Number(x.amount) || 0), 0);
     const spent = list.filter(x => x.type === 'expense').reduce((a, x) => a + (Number(x.amount) || 0), 0);
-    return { count: list.length, income: income, spent: spent, balance: income - spent };
+    const savings = list.filter(x => x.type === 'savings').reduce((a, x) => a + (Number(x.amount) || 0), 0);
+    return { count: list.length, income: income, spent: spent, savings: savings, totalSaved: income - spent, balance: income - spent - savings };
   }
   function renderHome() {
     const av = $('#homeAccountAvatar'), nm = $('#homeAccountName'), sub = $('#homeAccountSub');
@@ -2148,6 +2484,7 @@ const Account = (() => {
       '<div class="player-stat"><p class="ps-label">' + Core.esc(t('Total transactions')) + '</p><p class="ps-value num">' + st.count + '</p></div>' +
       '<div class="player-stat"><p class="ps-label">' + Core.esc(t('Total income')) + '</p><p class="ps-value num">' + Core.esc(Core.fmtKs(st.income)) + '</p></div>' +
       '<div class="player-stat"><p class="ps-label">' + Core.esc(t('Total spent')) + '</p><p class="ps-value num">' + Core.esc(Core.fmtKs(st.spent)) + '</p></div>' +
+      '<div class="player-stat"><p class="ps-label">' + Core.esc(t('Total saved')) + '</p><p class="ps-value num">' + Core.esc(Core.fmtKs(st.totalSaved)) + '</p></div>' +
       '<div class="player-stat"><p class="ps-label">' + Core.esc(t('Current balance')) + '</p><p class="ps-value num">' + Core.esc(Core.fmtKs(st.balance)) + '</p></div>' +
       '</div>' +
       '<div class="toolbar-row" style="margin-top: 16px;">' +
@@ -2196,7 +2533,7 @@ const Account = (() => {
           const all = await Store.getAll('accounts');
           if (isSignup) {
             if (all.some(a => a.id !== 'guest' && normContact(a.contact) === contact)) { showErr(t('An account with this phone or email already exists.')); return; }
-            const rec = { id: uid(), name: name, contact: contact, passHash: await hashPassword(contact, password), createdAt: Core.todayISO(), avatar: 'fox' };
+            const rec = { id: uid(), name: name, contact: contact, passHash: await hashPassword(contact, password), createdAt: Core.todayISO(), avatar: 'fox', cardDesign: 'classic', designsSeen: [] };
             await Store.put('accounts', rec);
             current = rec;
             try { localStorage.setItem(SESSION_KEY, rec.id); } catch (e) {}
@@ -2316,11 +2653,17 @@ const Dashboard = (() => {
     const incomeMonth = sum(mtx, 'income');
     const spentWeek = sum(txs.filter(x => x.type === 'expense' && x.date >= daysAgoISO(6)), 'expense');
     const spentToday = sum(txs.filter(x => x.type === 'expense' && x.date === todayISO()), 'expense');
-    const balance = sum(txs, 'income') - sum(txs, 'expense');
+    /* Available balance: money moved into a savings goal is still yours,
+       but it is not available to spend. Total saved is income minus
+       expenses, which is available plus everything in goals. */
+    const savedTotal = sum(txs, 'savings');
+    const balance = sum(txs, 'income') - sum(txs, 'expense') - savedTotal;
+    const totalSaved = sum(txs, 'income') - sum(txs, 'expense');
     const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
     setText('#heroBalance', fmtKs(balance));
     setText('#heroIncome', fmtKs(incomeMonth));
     setText('#heroSpent', fmtKs(spentMonth));
+    CardDesigns.apply(totalSaved);
     const holder = $('#bankCardHolder');
     if (holder) {
       const acc = Account.get();
@@ -2403,13 +2746,15 @@ const Dashboard = (() => {
       '<div class="bar-list">' + bars + '</div>';
   }
   function txRow(x, showActions) {
-    const isOut = x.type === 'expense';
+    const isSav = x.type === 'savings';
+    const isOut = x.type === 'expense' || isSav;
     const sign = isOut ? '-' : '+';
+    const valCls = x.type === 'income' ? 'in' : (isSav ? 'sav' : 'out');
     return '<div class="row"><span class="tx-icon cat-' + esc(x.category) + '">' + Icons.catIcon(x.category) + '</span>' +
       '<div class="row-main"><p class="row-title">' + esc(x.desc || catLabel(x.category)) + '</p>' +
-      '<p class="row-sub">' + esc(Core.fmtDate(x.date)) + ' · ' + esc(methodLabel(x.method)) + (x.note ? ' · ' + esc(x.note) : '') + '</p></div>' +
-      '<span class="row-value num ' + (isOut ? 'out' : 'in') + '">' + sign + esc(fmtKs(x.amount)) + '</span>' +
-      (showActions ? '<span class="tx-actions"><button class="mini-btn" type="button" data-edit="' + esc(x.id) + '" aria-label="Edit">' + Icons.pencil() + '</button>' +
+      '<p class="row-sub">' + esc(Core.fmtDate(x.date)) + ' · ' + (isSav ? esc(t('Savings')) + ' · ' : '') + esc(methodLabel(x.method)) + (x.note ? ' · ' + esc(x.note) : '') + '</p></div>' +
+      '<span class="row-value num ' + valCls + '">' + sign + esc(fmtKs(x.amount)) + '</span>' +
+      (showActions ? '<span class="tx-actions">' + (isSav ? '' : '<button class="mini-btn" type="button" data-edit="' + esc(x.id) + '" aria-label="Edit">' + Icons.pencil() + '</button>') +
       '<button class="mini-btn" type="button" data-del="' + esc(x.id) + '" aria-label="Delete">' + Icons.trash() + '</button></span>' : '') +
       '</div>';
   }
@@ -2467,6 +2812,576 @@ const CardTilt = (() => {
     card.addEventListener('pointercancel', end);
   }
   return { init };
+})();
+
+/* ---------------- Card designs: milestone unlocks + free themes ---------------- */
+const CARD_DESIGNS = [
+  { key: 'classic', name: 'Classic Green', group: 'milestone', milestone: 0 },
+  { key: 'gold', name: 'Gold', group: 'milestone', milestone: 50000 },
+  { key: 'platinum', name: 'Platinum', group: 'milestone', milestone: 100000 },
+  { key: 'obsidian', name: 'Obsidian', group: 'milestone', milestone: 250000 },
+  { key: 'diamond', name: 'Diamond', group: 'milestone', milestone: 500000 },
+  { key: 'football', name: 'Football', group: 'theme' },
+  { key: 'golf', name: 'Golf', group: 'theme' },
+  { key: 'spring', name: 'Spring', group: 'theme' },
+  { key: 'summer', name: 'Summer', group: 'theme' },
+  { key: 'autumn', name: 'Autumn', group: 'theme' },
+  { key: 'winter', name: 'Winter', group: 'theme' },
+  { key: 'christmas', name: 'Christmas', group: 'theme' },
+  { key: 'newyear', name: 'New Year', group: 'theme' }
+];
+const CardDesigns = (() => {
+  const { $, esc, fmtKs, t } = Core;
+  const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  function byKey(key) { return CARD_DESIGNS.find(d => d.key === key) || CARD_DESIGNS[0]; }
+  function isUnlocked(d, totalSaved) {
+    if (d.group === 'theme') return true;
+    return (totalSaved || 0) >= (d.milestone || 0);
+  }
+  function currentKey() {
+    const acc = Account.get();
+    const k = acc && acc.cardDesign;
+    return CARD_DESIGNS.some(d => d.key === k) ? k : 'classic';
+  }
+  function currentName() { return byKey(currentKey()).name; }
+  async function totalSavedNow() {
+    const list = (await Store.getAll('transactions')).filter(x => x.accountId === Account.accountId());
+    const income = list.filter(x => x.type === 'income').reduce((a, x) => a + (Number(x.amount) || 0), 0);
+    const spent = list.filter(x => x.type === 'expense').reduce((a, x) => a + (Number(x.amount) || 0), 0);
+    return income - spent;
+  }
+  /* Apply the account's design to the bank card. Called from
+     Dashboard.render on every reload, so the design follows the
+     account and unlocks are checked whenever totals change. */
+  function apply(totalSaved) {
+    const card = document.querySelector('.hero-balance');
+    if (!card) return;
+    const key = currentKey();
+    CARD_DESIGNS.forEach(d => card.classList.remove('card-' + d.key));
+    if (key !== 'classic') card.classList.add('card-' + key);
+    checkUnlocks(totalSaved);
+  }
+  function checkUnlocks(totalSaved) {
+    const acc = Account.get();
+    if (!acc) return;
+    if (!Array.isArray(acc.designsSeen)) acc.designsSeen = [];
+    const newly = CARD_DESIGNS.filter(d => d.group === 'milestone' && d.milestone > 0 && (totalSaved || 0) >= d.milestone && acc.designsSeen.indexOf(d.key) < 0);
+    if (!newly.length) return;
+    newly.forEach(d => acc.designsSeen.push(d.key));
+    Account.save();
+    const top = newly[newly.length - 1];
+    Core.toast(t('New card design unlocked:') + ' ' + t(top.name) + '!');
+  }
+  async function select(key) {
+    const acc = Account.get();
+    if (!acc) return;
+    const d = byKey(key);
+    const totalSaved = await totalSavedNow();
+    if (!isUnlocked(d, totalSaved)) {
+      Core.toast(t('Save') + ' ' + fmtKs(d.milestone) + ' ' + t('to unlock') + ' ' + t(d.name) + '.');
+      return;
+    }
+    acc.cardDesign = key;
+    await Account.save();
+    apply(totalSaved);
+    render();
+    Core.toast(t('Card design changed to') + ' ' + t(d.name) + '.');
+  }
+  function render() {
+    const body = $('#cardDesignBody');
+    if (!body) return;
+    totalSavedNow().then(totalSaved => {
+      const cur = currentKey();
+      const groupHtml = (group, titleKey) => {
+        const items = CARD_DESIGNS.filter(d => d.group === group);
+        return '<div class="section" style="margin-top: 0;"><div class="section-head"><h2>' + esc(t(titleKey)) + '</h2></div>' +
+          '<div class="design-grid">' + items.map(d => {
+            const unlocked = isUnlocked(d, totalSaved);
+            const on = cur === d.key;
+            const note = !unlocked
+              ? esc(t('Save')) + ' ' + esc(fmtKs(d.milestone)) + ' ' + esc(t('to unlock'))
+              : (d.group === 'theme' ? esc(t('Free')) : esc(t('Unlocked')));
+            return '<button type="button" class="design-pick' + (on ? ' on' : '') + (!unlocked ? ' locked' : '') + '" data-design="' + d.key + '" aria-label="' + esc(t(d.name)) + '">' +
+              '<span class="design-swatch card-' + d.key + '">' + (unlocked ? '' : '<span class="design-lock">' + LOCK_SVG + '</span>') + '</span>' +
+              '<span class="design-name">' + esc(t(d.name)) + '</span>' +
+              '<span class="design-note">' + note + '</span></button>';
+          }).join('') + '</div></div>';
+      };
+      body.innerHTML = groupHtml('milestone', 'Milestone designs') +
+        '<div style="height: 24px;"></div>' + groupHtml('theme', 'Theme designs') +
+        '<p class="note" style="margin-top: 16px;">' + esc(t('Milestone designs unlock as your total saved grows. Theme designs are free to pick.')) + '</p>';
+    });
+  }
+  function init() {
+    const body = $('#cardDesignBody');
+    if (body) body.addEventListener('click', e => {
+      const b = e.target.closest('[data-design]');
+      if (!b) return;
+      select(b.getAttribute('data-design'));
+    });
+  }
+  return { apply, render, init, currentKey, currentName, totalSavedNow, byKey, isUnlocked };
+})();
+
+/* ---------------- Savings goals ---------------- */
+const GOAL_COLORS = ['#16a34a', '#2563eb', '#db2777', '#d97706', '#7c3aed', '#0891b2'];
+const Savings = (() => {
+  const { $, esc, fmtKs, parseAmount, t, todayISO, uid } = Core;
+  let goals = [];
+  let txs = [];
+  let goalCategory = 'other';
+  let goalColor = GOAL_COLORS[0];
+  let celebrated = {};
+  async function load() {
+    goals = (await Store.getAll('goals')).filter(g => g.accountId === Account.accountId());
+  }
+  function setTxs(list) { txs = list; }
+  function savedFor(goal) {
+    return txs.filter(x => x.type === 'savings' && x.goalId === goal.id).reduce((a, x) => a + (Number(x.amount) || 0), 0);
+  }
+  function totalSaved() {
+    const income = txs.filter(x => x.type === 'income').reduce((a, x) => a + (Number(x.amount) || 0), 0);
+    const spent = txs.filter(x => x.type === 'expense').reduce((a, x) => a + (Number(x.amount) || 0), 0);
+    return income - spent;
+  }
+  function available() {
+    const inGoals = txs.filter(x => x.type === 'savings').reduce((a, x) => a + (Number(x.amount) || 0), 0);
+    return totalSaved() - inGoals;
+  }
+  function summary() {
+    const inGoals = txs.filter(x => x.type === 'savings').reduce((a, x) => a + (Number(x.amount) || 0), 0);
+    return { count: goals.length, inGoals: inGoals, totalSaved: Math.max(0, totalSaved()), available: available() };
+  }
+  function celebrate(goal) {
+    Core.toast(t('Goal reached:') + ' ' + goal.name + '!');
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colors = ['#16a34a', '#f59e0b', '#db2777', '#2563eb', '#7c3aed', '#0891b2'];
+    for (let i = 0; i < 42; i++) {
+      const p = document.createElement('span');
+      p.className = 'confetti-piece';
+      p.style.left = Math.floor(Math.random() * 100) + 'vw';
+      p.style.background = colors[i % colors.length];
+      p.style.animationDelay = (Math.random() * 0.5).toFixed(2) + 's';
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 3400);
+    }
+  }
+  function goalCardHtml(g) {
+    const saved = savedFor(g);
+    const pct = g.target > 0 ? Math.min(100, Math.round(saved / g.target * 100)) : 0;
+    const done = saved >= g.target && g.target > 0;
+    return '<div class="card goal-card">' +
+      '<div class="goal-top"><span class="goal-ico" style="background:' + esc(g.color || GOAL_COLORS[0]) + '">' + Icons.catIcon(g.category || 'other') + '</span>' +
+      '<div class="goal-main"><p class="goal-name">' + esc(g.name) + '</p>' +
+      '<p class="goal-amt"><b class="num">' + esc(fmtKs(saved)) + '</b> ' + esc(t('of')) + ' ' + esc(fmtKs(g.target)) + ' · ' + pct + '%</p></div>' +
+      (done ? '<span class="badge green">' + esc(t('Completed')) + '</span>' : '') + '</div>' +
+      '<div class="track goal-bar"><i style="width:' + pct + '%;"></i></div>' +
+      '<div class="goal-add-row"><input class="input num" type="text" inputmode="numeric" data-goal-amount="' + esc(g.id) + '" placeholder="0" aria-label="' + esc(t('Amount to add')) + '">' +
+      '<button class="btn small" type="button" data-contribute="' + esc(g.id) + '">' + esc(t('Add to goal')) + '</button></div>' +
+      '<div class="goal-foot"><span class="note">' + (done ? esc(t('Goal reached. You can keep adding if you like.')) : '') + '</span><span class="spacer"></span>' +
+      '<button class="mini-btn" type="button" data-goal-del="' + esc(g.id) + '" aria-label="' + esc(t('Delete goal')) + '">' + Icons.trash() + '</button></div>' +
+      '</div>';
+  }
+  function render() {
+    const list = $('#goalList');
+    const sum = $('#savingsSummaryCard');
+    const s = summary();
+    if (sum) {
+      sum.innerHTML =
+        '<p style="font-weight:700;font-size:16px;">' + esc(t('Total saved')) + '</p>' +
+        '<p class="num" style="font-family:var(--font-head);font-size:32px;font-weight:700;margin-top:4px;">' + esc(fmtKs(s.totalSaved)) + '</p>' +
+        '<p class="note" style="margin-top:6px;">' + esc(fmtKs(s.inGoals)) + ' ' + esc(t('in goals')) + ' · ' + esc(fmtKs(s.available)) + ' ' + esc(t('available')) + '</p>';
+    }
+    if (!list) return;
+    if (!goals.length) {
+      list.innerHTML = '<div class="empty"><h3>' + esc(t('No savings goals yet.')) + '</h3><p>' + esc(t('Create your first goal below and start moving money into it.')) + '</p></div>';
+      return;
+    }
+    list.innerHTML = goals.map(goalCardHtml).join('');
+  }
+  function renderHome() {
+    const el = $('#savingsHomeCard');
+    if (!el) return;
+    const s = summary();
+    if (!goals.length) {
+      el.innerHTML = '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;"><div style="flex:1;min-width:0;"><p style="font-weight:700;font-size:16px;">' + esc(t('Savings')) + '</p>' +
+        '<p class="note" style="margin-top:2px;">' + esc(t('No savings goals yet.')) + '</p></div>' +
+        '<a class="btn ghost small" href="#savings">' + esc(t('Create a goal')) + '</a></div>';
+      return;
+    }
+    const top = goals.map(g => ({ g: g, pct: g.target > 0 ? Math.min(100, savedFor(g) / g.target) : 0 })).sort((a, b) => b.pct - a.pct)[0];
+    el.innerHTML = '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;">' +
+      '<p style="font-weight:700;font-size:16px;">' + esc(t('Total saved')) + '</p>' +
+      '<p class="num" style="font-family:var(--font-head);font-size:22px;font-weight:700;">' + esc(fmtKs(s.totalSaved)) + '</p></div>' +
+      '<p class="note" style="margin-top:6px;">' + esc(top.g.name) + ' · <span class="num">' + esc(fmtKs(savedFor(top.g))) + '</span> ' + esc(t('of')) + ' <span class="num">' + esc(fmtKs(top.g.target)) + '</span></p>' +
+      '<div class="track" style="margin-top:10px;"><i style="width:' + Math.round(top.pct * 100) + '%;"></i></div>';
+  }
+  async function contribute(goalId) {
+    const g = goals.find(x => x.id === goalId);
+    if (!g) return;
+    const input = document.querySelector('[data-goal-amount="' + goalId + '"]');
+    const amount = input ? parseAmount(input.value) : NaN;
+    if (!amount || amount <= 0) { Core.toast(t('Please enter an amount greater than 0.')); return; }
+    if (amount > available()) { Core.toast(t('Not enough available balance.')); return; }
+    const wasDone = savedFor(g) >= g.target;
+    const item = {
+      id: uid(), accountId: Account.accountId(), type: 'savings', amount: Math.round(amount),
+      category: g.category || 'other', desc: g.name, date: todayISO(), method: 'other', note: '',
+      goalId: g.id, created: new Date().toISOString()
+    };
+    await Store.put('transactions', item);
+    await App.reload();
+    if (!wasDone && savedFor(g) >= g.target && !celebrated[g.id]) {
+      celebrated[g.id] = true;
+      celebrate(g);
+    } else {
+      Core.toast(t('Added to') + ' ' + g.name + '.');
+    }
+    render();
+  }
+  async function deleteGoal(goalId) {
+    const g = goals.find(x => x.id === goalId);
+    if (!g) return;
+    if (!window.confirm(t('Delete this goal? Its saved money returns to your available balance.'))) return;
+    const all = await Store.getAll('transactions');
+    for (const x of all) {
+      if (x.type === 'savings' && x.goalId === goalId && x.accountId === Account.accountId()) await Store.remove('transactions', x.id);
+    }
+    await Store.remove('goals', goalId);
+    await App.reload();
+    Core.toast(t('Goal deleted.'));
+    render();
+  }
+  function renderCatGrid() {
+    const grid = $('#goalCatGrid');
+    if (!grid) return;
+    grid.innerHTML = CATEGORIES.map(c =>
+      '<button type="button" class="cat-pick' + (goalCategory === c.key ? ' on' : '') + '" data-goal-cat="' + c.key + '" role="radio" aria-checked="' + (goalCategory === c.key) + '">' +
+      Icons.catIcon(c.key) + '<span>' + esc(catLabel(c.key)) + '</span></button>'
+    ).join('');
+  }
+  function renderColorRow() {
+    const row = $('#goalColorRow');
+    if (!row) return;
+    row.innerHTML = GOAL_COLORS.map(c =>
+      '<button type="button" class="color-pick' + (goalColor === c ? ' on' : '') + '" data-goal-color="' + c + '" style="background:' + c + '" aria-label="' + esc(c) + '"></button>'
+    ).join('');
+  }
+  function init() {
+    renderCatGrid();
+    renderColorRow();
+    const grid = $('#goalCatGrid');
+    if (grid) grid.addEventListener('click', e => {
+      const b = e.target.closest('[data-goal-cat]');
+      if (!b) return;
+      goalCategory = b.getAttribute('data-goal-cat');
+      renderCatGrid();
+    });
+    const crow = $('#goalColorRow');
+    if (crow) crow.addEventListener('click', e => {
+      const b = e.target.closest('[data-goal-color]');
+      if (!b) return;
+      goalColor = b.getAttribute('data-goal-color');
+      renderColorRow();
+    });
+    const target = $('#goalTarget');
+    if (target) target.addEventListener('input', () => {
+      const digits = target.value.replace(/[^\d]/g, '');
+      target.value = digits ? Number(digits).toLocaleString('en-US') : '';
+    });
+    const form = $('#goalForm');
+    if (form) form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const name = $('#goalName').value.trim();
+      if (!name) { Core.toast(t('Please enter a goal name.')); return; }
+      const amount = parseAmount($('#goalTarget').value);
+      if (!amount || amount <= 0) { Core.toast(t('Please enter a target greater than 0.')); return; }
+      const rec = { id: uid(), accountId: Account.accountId(), name: name, target: Math.round(amount), category: goalCategory, color: goalColor, createdAt: todayISO() };
+      await Store.put('goals', rec);
+      $('#goalName').value = '';
+      $('#goalTarget').value = '';
+      goalCategory = 'other';
+      goalColor = GOAL_COLORS[0];
+      renderCatGrid();
+      renderColorRow();
+      await App.reload();
+      Core.toast(t('Goal created.'));
+      render();
+    });
+    const list = $('#goalList');
+    if (list) {
+      list.addEventListener('click', async e => {
+        const cBtn = e.target.closest('[data-contribute]');
+        if (cBtn) { contribute(cBtn.getAttribute('data-contribute')); return; }
+        const dBtn = e.target.closest('[data-goal-del]');
+        if (dBtn) { deleteGoal(dBtn.getAttribute('data-goal-del')); return; }
+      });
+      list.addEventListener('input', e => {
+        const inp = e.target.closest('[data-goal-amount]');
+        if (!inp) return;
+        const digits = inp.value.replace(/[^\d]/g, '');
+        inp.value = digits ? Number(digits).toLocaleString('en-US') : '';
+      });
+    }
+  }
+  return { load, setTxs, render, renderHome, init, summary, savedFor, available };
+})();
+
+/* ---------------- Vouchers ---------------- */
+const Vouchers = (() => {
+  const { $, esc, fmtKs, parseAmount, t, todayISO, uid } = Core;
+  let vouchers = [];
+  let pendingPhoto = null;
+  let scanStream = null, scanRaf = 0, scanActive = false, lastScanAt = 0;
+  let thumbUrls = {};
+  const TICKET_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-6z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg>';
+  async function load() {
+    vouchers = (await Store.getAll('vouchers')).filter(v => v.accountId === Account.accountId());
+  }
+  function summary() {
+    const unused = vouchers.filter(v => v.status !== 'redeemed').length;
+    return { total: vouchers.length, unused: unused };
+  }
+  function renderHome() {
+    const el = $('#voucherHomeCard');
+    if (!el) return;
+    const s = summary();
+    const line = s.unused
+      ? s.unused + ' ' + esc(t('unused')) + ' · ' + esc(t('Scan, upload, or enter a code.'))
+      : (s.total ? esc(t('All vouchers redeemed.')) : esc(t('No vouchers yet. Scan, upload, or enter a code.')));
+    el.innerHTML = '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;"><div style="flex:1;min-width:0;">' +
+      '<p style="font-weight:700;font-size:16px;">' + esc(t('Vouchers')) + '</p>' +
+      '<p class="note" style="margin-top:2px;">' + line + '</p></div>' +
+      '<a class="btn ghost small" href="#vouchers">' + esc(t('Open vouchers')) + '</a></div>';
+  }
+  function thumbSrc(v) {
+    if (!v.image) return '';
+    if (typeof v.image === 'string') return v.image;
+    if (thumbUrls[v.id]) return thumbUrls[v.id];
+    try { thumbUrls[v.id] = URL.createObjectURL(v.image); return thumbUrls[v.id]; } catch (e) { return ''; }
+  }
+  function render() {
+    const list = $('#voucherList');
+    if (!list) return;
+    Object.keys(thumbUrls).forEach(k => { try { URL.revokeObjectURL(thumbUrls[k]); } catch (e) {} });
+    thumbUrls = {};
+    if (!vouchers.length) {
+      list.innerHTML = '<div class="empty"><h3>' + esc(t('No vouchers yet.')) + '</h3><p>' + esc(t('Scan one with the camera, upload a photo, or enter the code above.')) + '</p></div>';
+      return;
+    }
+    const sorted = vouchers.slice().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+    list.innerHTML = sorted.map(v => {
+      const redeemed = v.status === 'redeemed';
+      const src = thumbSrc(v);
+      return '<div class="card voucher-card">' +
+        '<div class="voucher-top">' + (src ? '<img class="voucher-thumb" src="' + esc(src) + '" alt="">' : '<span class="voucher-ico">' + TICKET_SVG + '</span>') +
+        '<div class="voucher-main"><p class="voucher-code">' + esc(v.code) + '</p>' +
+        '<p class="voucher-sub"><span class="num">' + esc(fmtKs(v.value)) + '</span>' + (v.note ? ' · ' + esc(v.note) : '') + ' · ' + esc(Core.fmtDate(v.createdAt)) + '</p></div>' +
+        '<span class="badge ' + (redeemed ? 'green' : 'amber') + '">' + esc(t(redeemed ? 'Redeemed' : 'Unused')) + '</span></div>' +
+        '<div class="voucher-foot">' + (redeemed ? '' : '<button class="btn small" type="button" data-redeem="' + esc(v.id) + '">' + esc(t('Redeem')) + '</button>') +
+        '<span class="spacer"></span>' +
+        '<button class="mini-btn" type="button" data-voucher-del="' + esc(v.id) + '" aria-label="' + esc(t('Delete voucher')) + '">' + Icons.trash() + '</button></div>' +
+        '</div>';
+    }).join('');
+  }
+  async function decodeFromCanvas(canvas) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return '';
+    const w = canvas.width, h = canvas.height;
+    if (!w || !h) return '';
+    let imageData;
+    try { imageData = ctx.getImageData(0, 0, w, h); } catch (e) { return ''; }
+    if (window.BarcodeDetector) {
+      try {
+        const detector = new BarcodeDetector({ formats: ['qr_code'] });
+        const codes = await detector.detect(imageData);
+        if (codes && codes.length && codes[0].rawValue) return String(codes[0].rawValue);
+      } catch (e) { /* fall through to jsQR */ }
+    }
+    if (window.jsQR) {
+      try {
+        const res = window.jsQR(imageData.data, w, h);
+        if (res && res.data) return String(res.data);
+      } catch (e) { /* no code in this frame */ }
+    }
+    return '';
+  }
+  async function decodeFromImageFile(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = () => reject(new Error('load'));
+        im.src = url;
+      });
+      const canvas = document.createElement('canvas');
+      const scale = Math.min(1, 800 / Math.max(img.naturalWidth, img.naturalHeight));
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return '';
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return await decodeFromCanvas(canvas);
+    } catch (e) {
+      return '';
+    }
+  }
+  async function startScan() {
+    const box = $('#voucherScanner'), status = $('#voucherScanStatus');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (status) status.textContent = t('Camera scanning is not available on this device. Use photo upload or enter the code by hand.');
+      return;
+    }
+    if (!window.BarcodeDetector && !window.jsQR) {
+      if (status) status.textContent = t('This browser cannot read QR codes. Use photo upload or enter the code by hand.');
+      return;
+    }
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    } catch (e) {
+      if (status) status.textContent = t('Camera is not available. Use photo upload or enter the code by hand.');
+      return;
+    }
+    scanStream = stream;
+    scanActive = true;
+    const video = $('#voucherVideo');
+    if (box) box.classList.remove('hidden');
+    if (video) { video.srcObject = stream; try { await video.play(); } catch (e) {} }
+    if (status) status.textContent = t('Point the camera at a voucher QR code.');
+    const canvas = $('#voucherCanvas');
+    const tick = async () => {
+      if (!scanActive) return;
+      if (video && video.readyState >= 2 && canvas) {
+        const now = Date.now();
+        if (now - lastScanAt > 300) {
+          lastScanAt = now;
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const code = await decodeFromCanvas(canvas);
+            if (code) {
+              stopScan();
+              const codeInput = $('#voucherCode');
+              if (codeInput) codeInput.value = code;
+              Core.toast(t('Code found:') + ' ' + code);
+              const valInput = $('#voucherValue');
+              if (valInput) valInput.focus();
+              return;
+            }
+          }
+        }
+      }
+      scanRaf = requestAnimationFrame(tick);
+    };
+    scanRaf = requestAnimationFrame(tick);
+  }
+  function stopScan() {
+    scanActive = false;
+    if (scanRaf) cancelAnimationFrame(scanRaf);
+    scanRaf = 0;
+    if (scanStream) { scanStream.getTracks().forEach(tr => { try { tr.stop(); } catch (e) {} }); scanStream = null; }
+    const video = $('#voucherVideo');
+    if (video) video.srcObject = null;
+    const box = $('#voucherScanner');
+    if (box) box.classList.add('hidden');
+  }
+  async function handlePhoto(file) {
+    if (!file) return;
+    pendingPhoto = file;
+    const url = URL.createObjectURL(file);
+    const pv = $('#voucherPhotoPreview');
+    if (pv) {
+      pv.innerHTML = '<img src="' + esc(url) + '" alt="" style="width:100%;border-radius:12px;max-height:220px;object-fit:cover;">';
+      pv.classList.remove('hidden');
+    }
+    const code = await decodeFromImageFile(file);
+    if (code) {
+      const codeInput = $('#voucherCode');
+      if (codeInput) codeInput.value = code;
+      Core.toast(t('Code found:') + ' ' + code);
+    } else {
+      Core.toast(t('No code found in this photo. Enter the code by hand.'));
+    }
+  }
+  async function saveVoucher() {
+    const code = $('#voucherCode').value.trim();
+    if (!code) { Core.toast(t('Please enter a voucher code.')); return; }
+    const value = parseAmount($('#voucherValue').value);
+    if (!value || value <= 0) { Core.toast(t('Please enter a value greater than 0.')); return; }
+    const rec = {
+      id: uid(), accountId: Account.accountId(), code: code, value: Math.round(value),
+      note: $('#voucherNote').value.trim(), image: null, status: 'unused', createdAt: todayISO()
+    };
+    /* The photo is stored as a blob in IndexedDB only. In the
+       localStorage fallback the photo is dropped, never saved. */
+    if (pendingPhoto && !Store.usingFallback()) rec.image = pendingPhoto;
+    await Store.put('vouchers', rec);
+    pendingPhoto = null;
+    $('#voucherCode').value = '';
+    $('#voucherValue').value = '';
+    $('#voucherNote').value = '';
+    const pv = $('#voucherPhotoPreview');
+    if (pv) { pv.innerHTML = ''; pv.classList.add('hidden'); }
+    const photoInput = $('#voucherPhotoInput');
+    if (photoInput) photoInput.value = '';
+    await App.reload();
+    Core.toast(t('Voucher saved.'));
+    render();
+  }
+  async function redeem(id) {
+    const v = vouchers.find(x => x.id === id);
+    if (!v) return;
+    if (v.status === 'redeemed') { Core.toast(t('This voucher was already redeemed.')); return; }
+    v.status = 'redeemed';
+    await Store.put('vouchers', v);
+    const item = {
+      id: uid(), accountId: Account.accountId(), type: 'income', amount: Math.round(Number(v.value) || 0),
+      category: 'other', desc: t('Voucher') + ' ' + v.code, date: todayISO(), method: 'other',
+      note: v.note || '', created: new Date().toISOString()
+    };
+    await Store.put('transactions', item);
+    await App.reload();
+    Core.toast(t('Voucher redeemed:') + ' +' + fmtKs(v.value) + '.');
+    render();
+  }
+  async function deleteVoucher(id) {
+    await Store.remove('vouchers', id);
+    await App.reload();
+    Core.toast(t('Voucher deleted.'));
+    render();
+  }
+  function init() {
+    const scanBtn = $('#voucherScanBtn');
+    if (scanBtn) scanBtn.addEventListener('click', startScan);
+    const stopBtn = $('#voucherScanStopBtn');
+    if (stopBtn) stopBtn.addEventListener('click', stopScan);
+    const photoBtn = $('#voucherPhotoBtn');
+    const photoInput = $('#voucherPhotoInput');
+    if (photoBtn && photoInput) photoBtn.addEventListener('click', () => photoInput.click());
+    if (photoInput) photoInput.addEventListener('change', () => {
+      const f = photoInput.files && photoInput.files[0];
+      if (f) handlePhoto(f);
+    });
+    const valueInput = $('#voucherValue');
+    if (valueInput) valueInput.addEventListener('input', () => {
+      const digits = valueInput.value.replace(/[^\d]/g, '');
+      valueInput.value = digits ? Number(digits).toLocaleString('en-US') : '';
+    });
+    const form = $('#voucherForm');
+    if (form) form.addEventListener('submit', async e => { e.preventDefault(); await saveVoucher(); });
+    const list = $('#voucherList');
+    if (list) list.addEventListener('click', async e => {
+      const rBtn = e.target.closest('[data-redeem]');
+      if (rBtn) { redeem(rBtn.getAttribute('data-redeem')); return; }
+      const dBtn = e.target.closest('[data-voucher-del]');
+      if (dBtn) { deleteVoucher(dBtn.getAttribute('data-voucher-del')); return; }
+    });
+  }
+  return { load, render, renderHome, init, summary, redeem };
 })();
 
 /* ---------------- Transactions ---------------- */
@@ -3003,7 +3918,7 @@ const Export = (() => {
     if (!list.length) { Core.toast(t('No transactions to export.')); return; }
     if (!window.XLSX) { Core.toast('Excel library did not load. Check your connection and try again.'); return; }
     const rows = list.map(x => ({
-      Date: x.date, Type: x.type, Description: x.desc || '', Category: catLabel(x.category),
+      Date: x.date, Type: x.type === 'savings' ? 'Savings' : x.type, Description: x.desc || '', Category: catLabel(x.category),
       Amount: x.amount, Method: methodLabel(x.method), Note: x.note || ''
     }));
     const ws = window.XLSX.utils.json_to_sheet(rows);
@@ -3018,7 +3933,7 @@ const Export = (() => {
       if (!list.length) { Core.toast(t('No transactions to export.')); return; }
       const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
       const lines = [['Date', 'Type', 'Description', 'Category', 'Amount', 'Method', 'Note'].join(',')];
-      list.forEach(x => lines.push([x.date, x.type, q(x.desc || ''), q(catLabel(x.category)), x.amount, q(methodLabel(x.method)), q(x.note || '')].join(',')));
+      list.forEach(x => lines.push([x.date, x.type === 'savings' ? 'Savings' : x.type, q(x.desc || ''), q(catLabel(x.category)), x.amount, q(methodLabel(x.method)), q(x.note || '')].join(',')));
       downloadBlob(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }), 'nes-finance-transactions.csv');
       Core.toast(t('Exported.'));
     });
@@ -3037,6 +3952,18 @@ const Settings = (() => {
     const sub = $('#settingsBudgetSub');
     const b = Number(Core.settings.monthBudget) || 0;
     if (sub) sub.textContent = b ? fmtKs(b) + ' · ' + t('this month') : t('No budget set');
+    const cardSub = $('#settingsCardSub');
+    if (cardSub) cardSub.textContent = t(CardDesigns.currentName());
+    const savSub = $('#settingsSavingsSub');
+    if (savSub) {
+      const s = Savings.summary();
+      savSub.textContent = s.count ? s.count + ' ' + t('goals') + ' · ' + fmtKs(s.totalSaved) + ' ' + t('saved') : t('No goals yet');
+    }
+    const vSub = $('#settingsVoucherSub');
+    if (vSub) {
+      const s = Vouchers.summary();
+      vSub.textContent = s.total ? s.unused + ' ' + t('unused') + ' · ' + s.total + ' ' + t('vouchers') : t('No vouchers yet');
+    }
   }
   function init() {
     document.getElementById('clearDataBtn').addEventListener('click', async () => {
@@ -3139,11 +4066,19 @@ const App = (() => {
     Dashboard.setTxs(list);
     Transactions.setTxs(list);
     Budget.setTxs(list);
+    Savings.setTxs(list);
+    await Savings.load();
+    await Vouchers.load();
     Dashboard.render();
     Transactions.render();
     Budget.render();
     Settings.render();
     Account.renderHome();
+    Savings.renderHome();
+    Vouchers.renderHome();
+    if (Core.currentRoute() === 'savings') Savings.render();
+    if (Core.currentRoute() === 'vouchers') Vouchers.render();
+    if (Core.currentRoute() === 'carddesign') CardDesigns.render();
   }
   function init() {
     if (MAINTENANCE) {
@@ -3157,7 +4092,7 @@ const App = (() => {
     }
     setBootProgress(55);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setBootProgress(75)).catch(() => {});
-    ['txList', 'recentList', 'breakdownCard', 'budgetCard', 'catBudgetList', 'coffeeList', 'wnBody', 'importReviewBody', 'catGrid'].forEach(id => {
+    ['txList', 'recentList', 'breakdownCard', 'budgetCard', 'catBudgetList', 'coffeeList', 'wnBody', 'importReviewBody', 'catGrid', 'savingsHomeCard', 'voucherHomeCard', 'goalList', 'voucherList', 'cardDesignBody', 'savingsSummaryCard', 'goalCatGrid', 'goalColorRow'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.setAttribute('data-no-i18n', '');
     });
@@ -3173,6 +4108,9 @@ const App = (() => {
       Transactions.rebuildFilters();
       reload();
       if (Core.currentRoute() === 'account') Account.render();
+      if (Core.currentRoute() === 'savings') Savings.render();
+      if (Core.currentRoute() === 'vouchers') Vouchers.render();
+      if (Core.currentRoute() === 'carddesign') CardDesigns.render();
     }));
     const wnLink = $('#whatsNewLink');
     if (wnLink) wnLink.addEventListener('click', e => { e.preventDefault(); openWhatsNew(Object.keys(Core.WHATS_NEW)); });
@@ -3226,6 +4164,9 @@ const App = (() => {
     Settings.init();
     Coffee.init();
     CardTilt.init();
+    Savings.init();
+    Vouchers.init();
+    CardDesigns.init();
     if (window.pdfjsLib) {
       try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } catch (e) {}
     }
