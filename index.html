@@ -325,12 +325,18 @@ html.dark .row-value.in { color: var(--green); }
 .card-winter { background: linear-gradient(135deg, #bfdbfe 0%, #93c5fd 35%, #60a5fa 65%, #2563eb 100%); }
 .card-christmas { background: linear-gradient(135deg, #dc2626 0%, #991b1b 40%, #166534 70%, #14532d 100%); }
 .card-newyear { background: linear-gradient(135deg, #111827 0%, #1f2937 35%, #78350f 65%, #b45309 100%); }
+.card-ocean { background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 35%, #0284c7 65%, #0ea5e9 100%); }
+.card-forest { background: linear-gradient(135deg, #052e16 0%, #14532d 40%, #166534 70%, #15803d 100%); }
+.card-sunset { background: linear-gradient(135deg, #fdba74 0%, #fb923c 35%, #f97316 65%, #c2410c 100%); }
+.card-lavender { background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 35%, #c4b5fd 65%, #a78bfa 100%); }
 /* Light designs: dark card text so the chip, number, balance, and holder stay readable. */
 .hero-balance.card-platinum, .hero-balance.card-diamond { color: #1f2937; }
 .hero-balance.card-diamond { color: #0c4a6e; }
+.hero-balance.card-lavender { color: #312e81; }
 .hero-balance.card-platinum .bank-tag, .hero-balance.card-diamond .bank-tag { border-color: rgba(0,0,0,0.35); }
+.hero-balance.card-lavender .bank-tag { border-color: rgba(0,0,0,0.35); }
 /* Sunny designs: a soft shadow keeps white text readable on the light end. */
-.hero-balance.card-gold, .hero-balance.card-spring, .hero-balance.card-summer, .hero-balance.card-autumn, .hero-balance.card-winter { text-shadow: 0 1px 3px rgba(0,0,0,0.30); }
+.hero-balance.card-gold, .hero-balance.card-spring, .hero-balance.card-summer, .hero-balance.card-autumn, .hero-balance.card-winter, .hero-balance.card-ocean, .hero-balance.card-sunset { text-shadow: 0 1px 3px rgba(0,0,0,0.30); }
 /* Foil and sheen: a slow moving shine for Gold, New Year, and Diamond, a
    still sheen for Obsidian. Disabled for reduced motion below. */
 .card-shimmer { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; }
@@ -369,6 +375,36 @@ html.dark .row-value.in { color: var(--green); }
 .design-swatch .design-lock svg { width: 22px; height: 22px; }
 .design-name { font-weight: 700; font-size: 14px; }
 .design-note { font-size: 12.5px; color: var(--muted); }
+
+/* ---------- Patch Notes timeline ----------
+   One vertical hairline with a dot per version, newest first.
+   The newest entry carries a Latest tag and a filled dot. */
+.pn-timeline { position: relative; margin-top: 4px; padding-left: 28px; }
+.pn-timeline::before {
+  content: ''; position: absolute; left: 8px; top: 8px; bottom: 8px; width: 1px;
+  background: var(--line);
+}
+.pn-item { position: relative; padding: 0 0 24px; }
+.pn-item:last-child { padding-bottom: 4px; }
+.pn-dot {
+  position: absolute; left: -28px; top: 2px; width: 17px; height: 17px;
+  border-radius: 50%; background: var(--surface);
+  border: 2px solid var(--green);
+}
+.pn-item.latest .pn-dot { background: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
+.pn-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.pn-ver { font-family: var(--font-head); font-size: 17px; font-weight: 700; }
+.pn-latest {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: #fff; background: var(--green); border-radius: 999px; padding: 3px 8px;
+}
+.pn-date { font-size: 12.5px; color: var(--muted); }
+.pn-bullets { margin: 8px 0 0; padding: 0; list-style: none; }
+.pn-bullets li { position: relative; padding-left: 16px; font-size: 14px; line-height: 1.55; color: var(--ink); margin-top: 6px; }
+.pn-bullets li::before {
+  content: ''; position: absolute; left: 0; top: 8px; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--green);
+}
 
 /* ---------- Savings goals ---------- */
 .goal-card { padding: 16px; margin-bottom: 12px; }
@@ -520,11 +556,6 @@ table.review select { padding: 6px 8px; font-size: 13.5px; }
 
 /* ---------- Footer ---------- */
 .site-footer { max-width: 1080px; margin: 0 auto; padding: 8px 16px 72px; color: var(--muted); font-size: 14px; }
-.footer-blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
-.footer-block { padding: 20px; }
-.footer-block h3 { color: var(--ink); font-size: 16px; margin-bottom: 4px; }
-.footer-block p { margin-bottom: 14px; }
-.footer-block .btn { width: 100%; }
 .version-line { font-weight: 600; color: var(--ink); }
 .credit-line { display: flex; align-items: center; gap: 9px; margin-top: 10px; color: var(--ink); font-weight: 600; }
 .credit-tile { width: 26px; height: 26px; border-radius: 7px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; flex-shrink: 0; }
@@ -607,7 +638,6 @@ html.dark .bottom-nav a.on { color: var(--green); }
   .split { grid-template-columns: 1fr; gap: 8px; }
   .filters { grid-template-columns: 1fr 1fr; }
   .filters .search-wrap { grid-column: 1 / -1; }
-  .footer-blocks { grid-template-columns: 1fr; }
   .brand-tag { display: none; }
   .hero-balance .hero-amount { font-size: 34px; }
 }
@@ -625,6 +655,16 @@ html.dark .bottom-nav a.on { color: var(--green); }
 /* Six nav labels only fit at 375px with a smaller label size. */
 @media (max-width: 400px) {
   .bottom-nav a { font-size: 10px; }
+  /* Phone header: tighten so the full "NES Finance" name fits at 375px. */
+  .header-inner { padding: 0 12px; gap: 8px; }
+  .brand { gap: 8px; }
+  .brand-tile { width: 36px; height: 36px; }
+  .brand-tile img { width: 28px; height: 28px; }
+  .brand-icon { width: 22px; height: 22px; }
+  .brand-icon svg { width: 20px; height: 20px; }
+  .brand-name { font-size: 17px; }
+  .site-header .seg button { padding: 6px 10px; }
+  .site-header .icon-btn { width: 36px; height: 36px; }
 }
 @media (min-width: 769px) {
   .player-card-stats { grid-template-columns: repeat(4, 1fr); }
@@ -1238,7 +1278,7 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
     </div>
     <div class="card set-card" style="max-width: 680px; margin-top: 16px;">
       <p class="note"><span data-i18n="About">About</span> &middot; <span class="version-line" id="settingsVersion" data-no-i18n></span></p>
-      <p class="note" style="margin-top: 6px;"><a href="#terms" data-i18n="Terms and Conditions">Terms and Conditions</a> &middot; <a href="#cookies" data-i18n="Cookie Policy">Cookie Policy</a> &middot; <a href="#contact" data-i18n="Contact us">Contact us</a></p>
+      <p class="note" style="margin-top: 6px;"><a href="#terms" data-i18n="Terms and Conditions">Terms and Conditions</a> &middot; <a href="#cookies" data-i18n="Cookie Policy">Cookie Policy</a> &middot; <a href="#support" data-i18n="Support">Support</a></p>
     </div>
   </section>
 
@@ -1298,13 +1338,16 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
     </div>
   </section>
 
-  <!-- ================= CONTACT ================= -->
-  <section class="view" id="view-contact">
+  <!-- ================= SUPPORT ================= -->
+  <section class="view" id="view-support">
     <div class="view-head">
-      <h1 data-i18n="Contact us">Contact us</h1>
-      <p class="view-desc" data-i18n="Ask us anything, we will get back to you.">Ask us anything, we will get back to you.</p>
+      <h1 data-i18n="Support">Support</h1>
+      <p class="view-desc" data-i18n="Questions, or a coffee to keep NES Finance free.">Questions, or a coffee to keep NES Finance free.</p>
     </div>
-    <div class="card contact-card">
+    <div class="section" style="margin-top: 0;">
+      <div class="section-head"><h2 data-i18n="Contact us">Contact us</h2></div>
+      <p class="view-desc" data-i18n="Ask us anything, we will get back to you.">Ask us anything, we will get back to you.</p>
+      <div class="card contact-card">
       <form id="contactForm">
         <div class="field">
           <label class="lbl" for="contactName" data-i18n="Your name (optional)">Your name (optional)</label>
@@ -1323,15 +1366,11 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
         <p class="note" style="margin-top: 10px;"><span data-i18n="Email">Email</span>: <a href="mailto:hezlabdev@gmail.com">hezlabdev@gmail.com</a></p>
       </form>
     </div>
-  </section>
-
-  <!-- ================= COFFEE ================= -->
-  <section class="view" id="view-coffee">
-    <div class="view-head">
-      <h1 data-i18n="Buy the creator a cup of coffee">Buy the creator a cup of coffee</h1>
-      <p class="view-desc" data-i18n="Help keep NES Finance free with a cup of coffee.">Help keep NES Finance free with a cup of coffee.</p>
     </div>
-    <div class="donate-layout">
+    <div class="section" style="margin-top: 0;">
+      <div class="section-head"><h2 data-i18n="Buy the creator a cup of coffee">Buy the creator a cup of coffee</h2></div>
+      <p class="view-desc" data-i18n="Help keep NES Finance free with a cup of coffee.">Help keep NES Finance free with a cup of coffee.</p>
+      <div class="donate-layout">
       <div class="card donate-qr-card">
         <img class="donate-qr" src="kbzpay-qr.jpg" alt="KBZPay QR code to buy the creator a cup of coffee">
         <p class="donate-qr-line" data-i18n="Use KBZPay Scan to pay me">Use KBZPay Scan to pay me</p>
@@ -1404,6 +1443,7 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
         <div id="coffeeList" style="margin-top: 8px;"></div>
       </div>
     </div>
+  </div>
   </section>
 
   <section class="view" id="view-patchnotes">
@@ -1417,24 +1457,12 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
 </main>
 
 <footer class="site-footer">
-  <div class="footer-blocks">
-    <div class="card footer-block">
-      <h3 data-i18n="Contact us">Contact us</h3>
-      <p data-i18n="Ask us anything, we will get back to you.">Ask us anything, we will get back to you.</p>
-      <a class="btn" href="#contact" data-i18n="Contact us">Contact us</a>
-    </div>
-    <div class="card footer-block">
-      <h3 data-i18n="Buy the creator a cup of coffee">Buy the creator a cup of coffee</h3>
-      <p data-i18n="Help keep NES Finance free with a cup of coffee.">Help keep NES Finance free with a cup of coffee.</p>
-      <a class="btn" href="#coffee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M17 10h1a3.5 3.5 0 0 1 0 7h-1"/><path d="M8 2.5c0 1.2 1.2 1.2 1.2 2.4"/><path d="M12.5 2.5c0 1.2 1.2 1.2 1.2 2.4"/></svg><span data-i18n="Buy a coffee">Buy a coffee</span></a>
-    </div>
-  </div>
   <p data-i18n="NES Finance runs fully in your browser. Your records stay on your device.">NES Finance runs fully in your browser. Your records stay on your device.</p>
   <p class="version-line" id="footerVersion" data-no-i18n></p>
   <p class="credit-line"><span class="credit-tile"><img src="hez-lab-logo.png" alt="HEZ Lab logo"></span><span data-i18n="Developed by HEZ Lab">Developed by HEZ Lab</span></p>
   <p class="support-line"><span data-i18n="Support">Support</span>: <a href="mailto:hezlabdev@gmail.com">hezlabdev@gmail.com</a></p>
   <p class="footer-links">
-    <a href="#" id="whatsNewLink" data-i18n="What's New">What's New</a> &middot; <a href="#patchnotes" data-i18n="Patch Notes">Patch Notes</a> &middot; <a href="#terms" data-i18n="Terms and Conditions">Terms and Conditions</a> &middot; <a href="#cookies" data-i18n="Cookie Policy">Cookie Policy</a> &middot; <a href="#contact" data-i18n="Contact us">Contact us</a> &middot; <a href="#coffee" data-i18n="Buy a coffee">Buy a coffee</a> &middot; <a href="https://nes-digital-hub.vercel.app" target="_blank" rel="noopener" data-i18n="Support us at NES Digital Hub">Support us at NES Digital Hub</a>
+    <a href="#" id="whatsNewLink" data-i18n="What's New">What's New</a> &middot; <a href="#patchnotes" data-i18n="Patch Notes">Patch Notes</a> &middot; <a href="#terms" data-i18n="Terms and Conditions">Terms and Conditions</a> &middot; <a href="#cookies" data-i18n="Cookie Policy">Cookie Policy</a> &middot; <a href="#support" data-i18n="Support">Support</a> &middot; <a href="https://nes-digital-hub.vercel.app" target="_blank" rel="noopener" data-i18n="Support us at NES Digital Hub">Support us at NES Digital Hub</a>
   </p>
 </footer>
 
@@ -1524,11 +1552,16 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
 const Core = (() => {
 /* Version rule: bump the version on every deployment. Patch number for fixes, minor number for new features. */
 /* Rule for future updates: add a new WHATS_NEW entry and bump APP_VERSION, the dialog appears by itself after the update. */
-const APP_VERSION = '1.0.4';
+const APP_VERSION = '1.0.5';
 const TERMS_VERSION = '1.1';
 /* Maintenance mode: set MAINTENANCE = true and deploy to show maintenance during an update, then deploy the new version with MAINTENANCE = false to go live. */
-const MAINTENANCE = false;
+const MAINTENANCE = true;
 const WHATS_NEW = {
+  '1.0.5': [
+    'Patch Notes got a fresh timeline look: every version on one line, newest first, with a Latest tag.',
+    'Four new free card designs: Ocean, Forest, Sunset, and Lavender. Pick any of them right away, no saving needed.',
+    'Contact us and Buy a coffee now live together on one Support page, so they show up once instead of all over the app.'
+  ],
   '1.0.4': [
     'The bottom navigation now shows on iPad and desktop too, so Settings, Account, and every other section is always reachable.'
   ],
@@ -1559,6 +1592,7 @@ const WHATS_NEW = {
 };
 /* Patch Notes dates, one per version in WHATS_NEW. Newest version is listed first in the Patch Notes view. */
 const PATCH_DATES = {
+  '1.0.5': '10 Dec 2026',
   '1.0.4': '10 Dec 2026',
   '1.0.3': '10 Dec 2026',
   '1.0.2': '10 Dec 2026',
@@ -1664,6 +1698,7 @@ const I18N_EN = {
   'Clear all data': 'Clear all data',
   'Clear data': 'Clear data', 'About': 'About',
   'Contact us': 'Contact us', 'Ask us anything, we will get back to you.': 'Ask us anything, we will get back to you.',
+  'Questions, or a coffee to keep NES Finance free.': 'Questions, or a coffee to keep NES Finance free.',
   'Your name (optional)': 'Your name (optional)', 'Your question': 'Your question',
   'Write your question here': 'Write your question here', 'Send': 'Send',
   'Message us on Telegram': 'Message us on Telegram', 'Email us': 'Email us',
@@ -1671,7 +1706,7 @@ const I18N_EN = {
   'Email': 'Email',
   'Buy the creator a cup of coffee': 'Buy the creator a cup of coffee',
   'Help keep NES Finance free with a cup of coffee.': 'Help keep NES Finance free with a cup of coffee.',
-  'Buy a coffee': 'Buy a coffee', 'Your coffee': 'Your coffee',
+  'Your coffee': 'Your coffee',
   'Coffee amount (MMK, optional)': 'Coffee amount (MMK, optional)', 'Payment screenshot': 'Payment screenshot',
   'Choose a screenshot': 'Choose a screenshot', 'No file chosen': 'No file chosen', 'Buy the coffee': 'Buy the coffee',
   'Nothing is sent to a server. Your coffees are saved only on this device.': 'Nothing is sent to a server. Your coffees are saved only on this device.',
@@ -1707,10 +1742,11 @@ const I18N_EN = {
   'Total saved': 'Total saved',
   'Card design': 'Card design', 'Change': 'Change',
   'Milestone designs': 'Milestone designs', 'Theme designs': 'Theme designs',
-  'Free': 'Free', 'Unlocked': 'Unlocked', 'Save': 'Save', 'to unlock': 'to unlock',
+  'Free': 'Free', 'Unlocked': 'Unlocked', 'Save': 'Save', 'to unlock': 'to unlock', 'Latest': 'Latest',
   'New card design unlocked:': 'New card design unlocked:', 'Card design changed to': 'Card design changed to',
   'Classic Green': 'Classic Green', 'Gold': 'Gold', 'Platinum': 'Platinum', 'Obsidian': 'Obsidian', 'Diamond': 'Diamond',
   'Football': 'Football', 'Golf': 'Golf', 'Spring': 'Spring', 'Summer': 'Summer', 'Autumn': 'Autumn', 'Winter': 'Winter', 'Christmas': 'Christmas', 'New Year': 'New Year',
+  'Ocean': 'Ocean', 'Forest': 'Forest', 'Sunset': 'Sunset', 'Lavender': 'Lavender',
   'Milestone designs unlock as your total saved grows. Theme designs are free to pick.': 'Milestone designs unlock as your total saved grows. Theme designs are free to pick.',
   'Pick a design for your bank card. Milestone designs unlock as your total saved grows. Theme designs are free to pick.': 'Pick a design for your bank card. Milestone designs unlock as your total saved grows. Theme designs are free to pick.',
   'Savings': 'Savings', 'Savings goals': 'Savings goals', 'Open savings': 'Open savings',
@@ -1832,6 +1868,7 @@ const I18N_MY = {
   'Clear all data': 'ဒေတာ အားလုံး ရှင်းမယ်',
   'Clear data': 'ဒေတာ ရှင်းမယ်', 'About': 'အကြောင်း',
   'Contact us': 'ဆက်သွယ်ရန်', 'Ask us anything, we will get back to you.': 'ဘာမဆို မေးနိုင်ပါတယ်၊ ပြန်ဖြေပေးပါမယ်။',
+  'Questions, or a coffee to keep NES Finance free.': 'မေးစရာရှိရင် မေးပါ၊ NES Finance ကို အခမဲ့ ဆက်သုံးနိုင်အောင် ကော်ဖီတစ်ခွက် ဝယ်ပေးနိုင်ပါတယ်။',
   'Your name (optional)': 'သင့်နာမည် (မထည့်လည်းရ)', 'Your question': 'သင့်မေးခွန်း',
   'Write your question here': 'မေးခွန်းကို ဒီမှာ ရေးပါ', 'Send': 'ပို့မယ်',
   'Message us on Telegram': 'Telegram မှာ စာပို့ပါ', 'Email us': 'အီးမေးလ် ပို့ပါ',
@@ -1839,7 +1876,7 @@ const I18N_MY = {
   'Email': 'အီးမေးလ်',
   'Buy the creator a cup of coffee': 'ဖန်တီးသူကို ကော်ဖီတစ်ခွက် ဝယ်ပေးပါ',
   'Help keep NES Finance free with a cup of coffee.': 'ကော်ဖီတစ်ခွက်နဲ့ NES Finance ကို အခမဲ့ ဆက်ထားနိုင်အောင် ကူညီပါ။',
-  'Buy a coffee': 'ကော်ဖီ ဝယ်ပေးမယ်', 'Your coffee': 'သင့်ကော်ဖီ',
+  'Your coffee': 'သင့်ကော်ဖီ',
   'Coffee amount (MMK, optional)': 'ကော်ဖီဈေးနှုန်း (ကျပ်၊ မထည့်လည်းရ)', 'Payment screenshot': 'ငွေပေးချေမှု screenshot',
   'Choose a screenshot': 'Screenshot ရွေးပါ', 'No file chosen': 'ဖိုင်မရွေးရသေးပါ', 'Buy the coffee': 'ကော်ဖီ ဝယ်မယ်',
   'Nothing is sent to a server. Your coffees are saved only on this device.': 'ဆာဗာကို ဘာမှမပို့ပါဘူး။ သင့်ကော်ဖီတွေကို ဒီစက်ပေါ်မှာပဲ သိမ်းထားပါတယ်။',
@@ -1875,10 +1912,11 @@ const I18N_MY = {
   'Total saved': 'စုဆောင်းငွေ စုစုပေါင်း',
   'Card design': 'ကတ်ဒီဇိုင်း', 'Change': 'ပြောင်းမယ်',
   'Milestone designs': 'မှတ်တိုင်ဒီဇိုင်းများ', 'Theme designs': 'အပြင်အဆင်ဒီဇိုင်းများ',
-  'Free': 'အခမဲ့', 'Unlocked': 'ဖွင့်ပြီးသား', 'Save': 'စုဆောင်းပါ', 'to unlock': 'ဖွင့်ဖို့',
+  'Free': 'အခမဲ့', 'Unlocked': 'ဖွင့်ပြီးသား', 'Save': 'စုဆောင်းပါ', 'to unlock': 'ဖွင့်ဖို့', 'Latest': 'နောက်ဆုံး',
   'New card design unlocked:': 'ကတ်ဒီဇိုင်းအသစ် ဖွင့်ပါပြီ:', 'Card design changed to': 'ကတ်ဒီဇိုင်း ပြောင်းလိုက်ပါပြီ:',
   'Classic Green': 'အစိမ်းရောင် ရိုးရာ', 'Gold': 'ရွှေရောင်', 'Platinum': 'ပလက်တီနမ်', 'Obsidian': 'အနက်ရောင် ကျောက်', 'Diamond': 'စိန်',
   'Football': 'ဘောလုံး', 'Golf': 'ဂေါ့ဖ်', 'Spring': 'နွေဦး', 'Summer': 'နွေ', 'Autumn': 'ဆောင်းဦး', 'Winter': 'ဆောင်း', 'Christmas': 'ခရစ္စမတ်', 'New Year': 'နှစ်သစ်',
+  'Ocean': 'သမုဒ္ဒရာ', 'Forest': 'သစ်တော', 'Sunset': 'နေဝင်ချိန်', 'Lavender': 'လာဗင်ဒါ',
   'Milestone designs unlock as your total saved grows. Theme designs are free to pick.': 'စုဆောင်းငွေ တိုးလာတာနဲ့အမျှ မှတ်တိုင်ဒီဇိုင်းတွေ ဖွင့်လာပါတယ်။ အပြင်အဆင်ဒီဇိုင်းတွေကတော့ အခမဲ့ ရွေးနိုင်ပါတယ်။',
   'Pick a design for your bank card. Milestone designs unlock as your total saved grows. Theme designs are free to pick.': 'ဘဏ်ကတ်အတွက် ဒီဇိုင်းတစ်ခု ရွေးပါ။ စုဆောင်းငွေ တိုးလာတာနဲ့အမျှ မှတ်တိုင်ဒီဇိုင်းတွေ ဖွင့်လာပါတယ်။ အပြင်အဆင်ဒီဇိုင်းတွေကတော့ အခမဲ့ ရွေးနိုင်ပါတယ်။',
   'Savings': 'စုဆောင်းငွေ', 'Savings goals': 'စုဆောင်းမှု ပန်းတိုင်များ', 'Open savings': 'စုဆောင်းငွေ ဖွင့်မယ်',
@@ -2006,7 +2044,7 @@ function toast(msg) {
 }
 
 /* ---------------- Router ---------------- */
-const ROUTES = ['home', 'transactions', 'add', 'import', 'account', 'budget', 'settings', 'terms', 'cookies', 'contact', 'coffee', 'patchnotes', 'savings', 'vouchers', 'carddesign'];
+const ROUTES = ['home', 'transactions', 'add', 'import', 'account', 'budget', 'settings', 'terms', 'cookies', 'support', 'patchnotes', 'savings', 'vouchers', 'carddesign'];
 let currentRoute = 'home';
 function route() {
   const hash = (location.hash || '#home').replace(/^#/, '');
@@ -2019,7 +2057,7 @@ function route() {
   if (name === 'transactions') Transactions.render();
   if (name === 'budget') Budget.render();
   if (name === 'settings') Settings.render();
-  if (name === 'coffee') Coffee.renderList();
+  if (name === 'support') Coffee.renderList();
   if (name === 'patchnotes') renderPatchNotes();
   if (name === 'account') Account.render();
   if (name === 'savings') Savings.render();
@@ -2086,10 +2124,15 @@ function renderPatchNotes() {
   const el = $('#patchNotesList');
   if (!el) return;
   const vers = Object.keys(WHATS_NEW).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
-  el.innerHTML = vers.map(v =>
-    '<div class="card" style="margin-bottom: 12px;"><h3>v' + esc(v) + ' <span class="note">' + esc(PATCH_DATES[v] || '') + '</span></h3><ul style="margin-top: 8px;">' +
+  el.innerHTML = '<div class="pn-timeline">' + vers.map((v, i) =>
+    '<div class="pn-item' + (i === 0 ? ' latest' : '') + '">' +
+    '<span class="pn-dot" aria-hidden="true"></span>' +
+    '<div class="pn-head"><span class="pn-ver">v' + esc(v) + '</span>' +
+    (i === 0 ? '<span class="pn-latest">' + esc(t('Latest')) + '</span>' : '') +
+    '<span class="pn-date">' + esc(PATCH_DATES[v] || '') + '</span></div>' +
+    '<ul class="pn-bullets">' +
     (WHATS_NEW[v] || []).map(b => '<li>' + esc(b) + '</li>').join('') + '</ul></div>'
-  ).join('');
+  ).join('') + '</div>';
 }
 function maybeShowWhatsNew() {
   if (settings.lastSeenVersion !== APP_VERSION && WHATS_NEW[APP_VERSION]) {
@@ -2835,7 +2878,11 @@ const CARD_DESIGNS = [
   { key: 'autumn', name: 'Autumn', group: 'theme' },
   { key: 'winter', name: 'Winter', group: 'theme' },
   { key: 'christmas', name: 'Christmas', group: 'theme' },
-  { key: 'newyear', name: 'New Year', group: 'theme' }
+  { key: 'newyear', name: 'New Year', group: 'theme' },
+  { key: 'ocean', name: 'Ocean', group: 'theme' },
+  { key: 'forest', name: 'Forest', group: 'theme' },
+  { key: 'sunset', name: 'Sunset', group: 'theme' },
+  { key: 'lavender', name: 'Lavender', group: 'theme' }
 ];
 const CardDesigns = (() => {
   const { $, esc, fmtKs, t } = Core;
