@@ -519,7 +519,7 @@ table.review select { padding: 6px 8px; font-size: 13.5px; }
 .map-row label { font-size: 13px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
 
 /* ---------- Footer ---------- */
-.site-footer { max-width: 1080px; margin: 0 auto; padding: 8px 16px 48px; color: var(--muted); font-size: 14px; }
+.site-footer { max-width: 1080px; margin: 0 auto; padding: 8px 16px 72px; color: var(--muted); font-size: 14px; }
 .footer-blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
 .footer-block { padding: 20px; }
 .footer-block h3 { color: var(--ink); font-size: 16px; margin-bottom: 4px; }
@@ -566,14 +566,17 @@ html.dark .wn-ver { color: var(--green); }
 .terms-doc p, .terms-doc li { color: var(--muted); margin: 6px 0; }
 .terms-doc ul, .terms-doc ol { padding-left: 20px; }
 
-/* ---------- Bottom nav (mobile) ----------
-   The bar must stay fully opaque: a translucent background let page text
-   show through it in dark mode, so the blur and the 92% mix are gone. */
+/* ---------- Bottom nav (all widths) ----------
+   One nav for every screen: the bar used to show only at 560px and below,
+   so iPad and desktop had no navigation at all. It now shows at every
+   width, centered at 640px, with the same 6 items and the raised Add
+   button. The bar stays fully opaque: a translucent background let page
+   text show through it in dark mode, so the blur and the 92% mix are gone. */
 .bottom-nav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
   background: var(--surface);
   border-top: 1px solid var(--line);
-  display: none;
+  display: block;
 }
 .bottom-nav-inner { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); }
 .bottom-nav a {
@@ -582,6 +585,7 @@ html.dark .wn-ver { color: var(--green); }
   font-size: 11px; font-weight: 600; color: var(--muted); text-decoration: none;
   min-width: 0;
 }
+.bottom-nav a:hover { color: var(--ink); }
 .bottom-nav a span { white-space: nowrap; }
 .bottom-nav a svg { width: 21px; height: 21px; }
 .bottom-nav a.on { color: var(--green-dark); }
@@ -609,7 +613,6 @@ html.dark .bottom-nav a.on { color: var(--green); }
 }
 @media (max-width: 560px) {
   .page { padding-bottom: 110px; }
-  .bottom-nav { display: block; }
   .cat-grid { grid-template-columns: repeat(3, 1fr); }
   .map-row { grid-template-columns: 1fr; }
   .hero-balance { padding: 20px; }
@@ -1521,11 +1524,14 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
 const Core = (() => {
 /* Version rule: bump the version on every deployment. Patch number for fixes, minor number for new features. */
 /* Rule for future updates: add a new WHATS_NEW entry and bump APP_VERSION, the dialog appears by itself after the update. */
-const APP_VERSION = '1.0.3';
+const APP_VERSION = '1.0.4';
 const TERMS_VERSION = '1.1';
 /* Maintenance mode: set MAINTENANCE = true and deploy to show maintenance during an update, then deploy the new version with MAINTENANCE = false to go live. */
-const MAINTENANCE = false;
+const MAINTENANCE = true;
 const WHATS_NEW = {
+  '1.0.4': [
+    'The bottom navigation now shows on iPad and desktop too, so Settings, Account, and every other section is always reachable.'
+  ],
   '1.0.3': [
     'Five new card designs unlock as you save, plus eight free theme designs: Football, Golf, four Seasons, Christmas, and New Year.',
     'Savings goals are here: set a target, add money to it, and watch it fill up.',
@@ -1553,6 +1559,7 @@ const WHATS_NEW = {
 };
 /* Patch Notes dates, one per version in WHATS_NEW. Newest version is listed first in the Patch Notes view. */
 const PATCH_DATES = {
+  '1.0.4': '10 Dec 2026',
   '1.0.3': '10 Dec 2026',
   '1.0.2': '10 Dec 2026',
   '1.0.1': '10 Dec 2026',
