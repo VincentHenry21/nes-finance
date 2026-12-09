@@ -1,0 +1,2680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>NES Finance</title>
+<script>
+/* Apply the saved theme and language before first paint so there is no flash. */
+try { var __nfst = JSON.parse(localStorage.getItem('nes_finance_settings') || '{}'); if (__nfst.theme === 'dark') document.documentElement.classList.add('dark'); if (__nfst.lang === 'my') document.documentElement.lang = 'my'; } catch (e) {}
+</script>
+<meta name="description" content="NES Finance: a simple MMK expense tracker. Log expenses and income, import KBZPay and Excel files, see where every kyat goes. All on your device.">
+<link rel="icon" type="image/png" href="logo-green-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #16a34a;
+  --green-dark: #15803d;
+  --green-deep: #166534;
+  --green-soft: #dcfce7;
+  --green-ring: rgba(22, 163, 74, 0.22);
+  --red: #dc2626;
+  --red-dark: #991b1b;
+  --red-soft: #fef2f2;
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --blue: #1d4ed8;
+  --blue-soft: #dbeafe;
+  --bg: #f7faf7;
+  --surface: #ffffff;
+  --surface-2: #f0f4f0;
+  --surface-3: #e6ece6;
+  --ink: #14201a;
+  --muted: #66756c;
+  --line: #e3e9e3;
+  --line-strong: #cfd8cf;
+  --shadow-sm: 0 1px 2px rgba(20, 32, 26, 0.06);
+  --shadow: 0 1px 2px rgba(20, 32, 26, 0.05), 0 1px 3px rgba(20, 32, 26, 0.05);
+  --shadow-lg: 0 12px 32px rgba(20, 32, 26, 0.14), 0 2px 8px rgba(20, 32, 26, 0.08);
+  --radius-lg: 20px;
+  --radius: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --header-h: 64px;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Myanmar", sans-serif;
+  --font-head: "Space Grotesk", "Inter", system-ui, "Noto Sans Myanmar", sans-serif;
+}
+html.dark {
+  --green: #4ade80;
+  --green-dark: #22c55e;
+  --green-deep: #86efac;
+  --green-soft: rgba(22, 163, 74, 0.2);
+  --green-ring: rgba(74, 222, 128, 0.3);
+  --red: #f87171;
+  --red-dark: #ef4444;
+  --red-soft: rgba(220, 38, 38, 0.2);
+  --amber: #fbbf24;
+  --amber-soft: rgba(217, 119, 6, 0.22);
+  --blue: #93c5fd;
+  --blue-soft: rgba(29, 78, 216, 0.25);
+  --bg: #0e1512;
+  --surface: #161f1a;
+  --surface-2: #1d2822;
+  --surface-3: #253229;
+  --ink: #eef4ee;
+  --muted: #93a49a;
+  --line: #243129;
+  --line-strong: #35483c;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font-ui);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.55;
+  min-height: 100vh;
+}
+h1, h2, h3, .display { font-family: var(--font-head); letter-spacing: -0.01em; }
+a { color: var(--green-dark); }
+html.dark a { color: var(--green); }
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+input, select, textarea { font: inherit; color: inherit; }
+img, svg { display: block; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 4px; }
+.hidden { display: none !important; }
+
+/* ---------- Loading screen ---------- */
+#bootLoader {
+  position: fixed; inset: 0; z-index: 200;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+#bootLoader.boot-done { opacity: 0; visibility: hidden; pointer-events: none; }
+.boot-inner { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px; text-align: center; }
+.boot-logo { width: 84px; height: 84px; object-fit: contain; }
+.boot-name { font-family: var(--font-head); font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+.boot-bar { width: 200px; }
+.track { height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.track > i { display: block; height: 100%; width: 0; background: var(--green); border-radius: 999px; transition: width 0.3s ease; }
+
+/* ---------- Maintenance screen ---------- */
+.maintenance {
+  position: fixed; inset: 0; z-index: 300;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+}
+.maintenance-inner { max-width: 420px; padding: 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.maintenance-logo { width: 72px; height: 72px; object-fit: contain; }
+.maintenance-inner h1 { font-size: 24px; }
+.maintenance-inner p { color: var(--muted); }
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  height: var(--header-h);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.header-inner {
+  max-width: 1080px; margin: 0 auto; height: 100%;
+  padding: 0 16px; display: flex; align-items: center; gap: 12px;
+}
+.brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); min-width: 0; }
+.brand-tile {
+  width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px;
+  background: #fff; border: 1px solid var(--line);
+  display: grid; place-items: center; overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.brand-tile img { width: 32px; height: 32px; object-fit: contain; }
+.brand-icon { width: 28px; height: 28px; flex-shrink: 0; display: grid; place-items: center; color: var(--green); }
+.brand-icon svg { width: 24px; height: 24px; }
+.brand-name { font-family: var(--font-head); font-weight: 700; font-size: 19px; line-height: 1.1; white-space: nowrap; }
+.brand-tag { font-size: 12px; color: var(--muted); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.header-spacer { flex: 1; }
+.icon-btn {
+  width: 40px; height: 40px; border-radius: var(--radius-md); flex-shrink: 0;
+  display: inline-grid; place-items: center;
+  border: 1px solid transparent; background: transparent; color: var(--muted);
+  transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--ink); border-color: var(--line); }
+.icon-btn:active { transform: scale(0.92); }
+.icon-btn svg { width: 19px; height: 19px; }
+
+/* ---------- Layout ---------- */
+.page { max-width: 1080px; margin: 0 auto; padding: 24px 16px 96px; }
+.view { display: none; }
+.view.active { display: block; animation: viewIn 0.22s ease; }
+@keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.view-head { margin-bottom: 20px; }
+.view-head h1 { font-size: 26px; font-weight: 700; }
+.view-head p { color: var(--muted); margin-top: 4px; max-width: 560px; }
+.section { margin-top: 32px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.section-head h2 { font-size: 18px; font-weight: 700; }
+.section-head a, .section-head .link-btn { font-size: 14px; font-weight: 600; text-decoration: none; }
+.hairline { height: 1px; background: var(--line); margin: 20px 0; }
+
+/* ---------- Shared components ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--green); color: #fff;
+  font-weight: 600; font-size: 15px;
+  padding: 11px 18px; border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+  text-decoration: none; white-space: nowrap;
+}
+.btn:hover { background: var(--green-dark); }
+.btn:active { transform: scale(0.97); }
+.btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+.btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--line-strong); box-shadow: var(--shadow-sm); }
+.btn.ghost:hover { background: var(--surface-2); }
+.btn.danger { background: var(--red); }
+.btn.danger:hover { background: var(--red-dark); }
+.btn.small { padding: 8px 13px; font-size: 14px; }
+.btn.block { width: 100%; }
+.btn:disabled { opacity: 0.55; cursor: default; }
+.btn:disabled:active { transform: none; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.modal-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 24px;
+  width: 100%; max-width: 520px; max-height: 86vh; overflow-y: auto;
+}
+.input, .select, textarea.input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  padding: 11px 13px;
+  font-size: 15px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.input:focus, .select:focus, textarea.input:focus {
+  outline: none; border-color: var(--green);
+  box-shadow: 0 0 0 3px var(--green-ring);
+}
+textarea.input { resize: vertical; min-height: 76px; }
+.field { margin-bottom: 16px; }
+.field label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.field .hint { font-size: 13px; color: var(--muted); margin-top: 5px; font-weight: 400; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12.5px; font-weight: 600; line-height: 1;
+  padding: 5px 9px; border-radius: 999px;
+  background: var(--surface-2); color: var(--muted);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.badge.green { background: var(--green-soft); color: var(--green-deep); border-color: transparent; }
+html.dark .badge.green { color: var(--green); }
+.badge.red { background: var(--red-soft); color: var(--red-dark); border-color: transparent; }
+html.dark .badge.red { color: var(--red); }
+.badge.amber { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+.badge.blue { background: var(--blue-soft); color: var(--blue); border-color: transparent; }
+.row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.row:last-child { border-bottom: none; }
+.row .row-main { flex: 1; min-width: 0; }
+.row .row-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .row-sub { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .row-value { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.row-value.out { color: var(--red); }
+.row-value.in { color: var(--green-dark); }
+html.dark .row-value.in { color: var(--green); }
+.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 3px; gap: 2px; }
+.seg button {
+  padding: 6px 12px; border-radius: 9px;
+  font-size: 13.5px; font-weight: 600; color: var(--muted);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.seg button.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+.toolbar-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.toolbar-row .spacer { flex: 1; }
+.empty {
+  padding: 36px 20px; text-align: center; color: var(--muted);
+  border: 1px dashed var(--line-strong); border-radius: var(--radius);
+  background: var(--surface);
+}
+.empty h3 { color: var(--ink); font-size: 17px; margin-bottom: 6px; }
+.empty p { max-width: 420px; margin: 0 auto 16px; }
+.placeholder { color: var(--muted); }
+.muted { color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Hero balance ---------- */
+.hero { margin-bottom: 24px; }
+.hero-balance {
+  background: var(--green-deep);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
+}
+html.dark .hero-balance { background: #14532d; }
+.hero-balance .hero-label { font-size: 13.5px; font-weight: 600; opacity: 0.85; }
+.hero-balance .hero-amount { font-family: var(--font-head); font-size: 40px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin: 2px 0 8px; }
+.hero-balance .hero-sub { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13.5px; opacity: 0.92; }
+.hero-balance .hero-sub b { font-weight: 700; }
+.hero-balance .hero-logo { position: absolute; right: 16px; top: 16px; width: 52px; height: 52px; opacity: 0.95; }
+.hero-balance .hero-logo img { width: 100%; height: 100%; object-fit: contain; }
+
+/* ---------- KPI cards ---------- */
+.kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.kpi { padding: 16px; }
+.kpi .kpi-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+.kpi .kpi-value { font-family: var(--font-head); font-size: 22px; font-weight: 700; margin-top: 4px; letter-spacing: -0.01em; }
+.kpi .kpi-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.kpi .kpi-value.out { color: var(--red); }
+
+/* ---------- Budget ---------- */
+.budget-card { padding: 20px; }
+.budget-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.budget-top .budget-spent { font-family: var(--font-head); font-size: 22px; font-weight: 700; }
+.budget-top .budget-of { color: var(--muted); font-size: 14px; }
+.budget-bar { margin-top: 14px; height: 10px; }
+.budget-bar > i { background: var(--green); }
+.budget-bar.warn > i { background: var(--amber); }
+.budget-bar.over > i { background: var(--red); }
+.budget-note { margin-top: 10px; font-size: 14px; color: var(--muted); }
+.budget-note.warn { color: var(--amber); font-weight: 600; }
+.budget-note.over { color: var(--red); font-weight: 600; }
+
+/* ---------- Category breakdown ---------- */
+.split { display: grid; grid-template-columns: 200px 1fr; gap: 24px; align-items: center; padding: 20px; }
+.donut-wrap { display: grid; place-items: center; }
+.donut-center { font-family: var(--font-head); font-weight: 700; font-size: 17px; text-anchor: middle; fill: var(--ink); }
+.donut-center-sub { font-size: 11px; text-anchor: middle; fill: var(--muted); }
+.bar-list { display: flex; flex-direction: column; }
+.bar-row { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.bar-row:last-child { border-bottom: none; }
+.bar-row .bar-ico { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); }
+.bar-row .bar-ico svg { width: 16px; height: 16px; }
+.bar-row .bar-name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-row .bar-track { grid-column: 2 / 4; height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.bar-row .bar-track > i { display: block; height: 100%; border-radius: 999px; }
+.bar-row .bar-amt { font-weight: 700; font-size: 14px; text-align: right; }
+.bar-row .bar-pct { font-size: 12.5px; color: var(--muted); text-align: right; }
+
+/* ---------- Transactions ---------- */
+.tx-icon {
+  width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px;
+  display: grid; place-items: center;
+  background: var(--surface-2); color: var(--muted);
+}
+.tx-icon svg { width: 20px; height: 20px; }
+.tx-icon.cat-food { background: #fef3c7; color: #b45309; }
+.tx-icon.cat-transport { background: #dbeafe; color: #1d4ed8; }
+.tx-icon.cat-shopping { background: #fce7f3; color: #be185d; }
+.tx-icon.cat-bills { background: #fee2e2; color: #b91c1c; }
+.tx-icon.cat-housing { background: #e0e7ff; color: #4338ca; }
+.tx-icon.cat-entertainment { background: #ede9fe; color: #6d28d9; }
+.tx-icon.cat-health { background: #dcfce7; color: #15803d; }
+.tx-icon.cat-education { background: #cffafe; color: #0e7490; }
+.tx-icon.cat-travel { background: #ffedd5; color: #c2410c; }
+.tx-icon.cat-family { background: #fde68a; color: #92400e; }
+.tx-icon.cat-business { background: #e2e8f0; color: #334155; }
+.tx-icon.cat-other { background: #f4f4f5; color: #71717a; }
+html.dark .tx-icon { background: var(--surface-3); }
+.tx-actions { display: flex; gap: 4px; flex-shrink: 0; }
+.mini-btn {
+  width: 34px; height: 34px; border-radius: 9px;
+  display: inline-grid; place-items: center; color: var(--muted);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.mini-btn:hover { background: var(--surface-2); color: var(--ink); }
+.mini-btn svg { width: 17px; height: 17px; }
+.filters { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.filters .date-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; grid-column: 1 / -1; }
+.tx-list { overflow: hidden; }
+.tx-date { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* ---------- Add form ---------- */
+.form-card { padding: 20px; }
+.type-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 0; width: 100%; }
+.type-seg button { padding: 11px; font-size: 15px; }
+.amount-wrap { position: relative; }
+.amount-wrap .amount-input { font-family: var(--font-head); font-size: 26px; font-weight: 700; padding-right: 52px; }
+.amount-wrap .amount-cur { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 600; }
+.cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.cat-pick {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 12px 4px 10px; border-radius: var(--radius-md);
+  border: 1px solid var(--line); background: var(--surface);
+  font-size: 12px; font-weight: 600; color: var(--muted);
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.cat-pick svg { width: 20px; height: 20px; }
+.cat-pick.on { border-color: var(--green); background: var(--green-soft); color: var(--green-deep); }
+html.dark .cat-pick.on { color: var(--green); }
+
+/* ---------- Import ---------- */
+.drop-zone {
+  border: 2px dashed var(--line-strong); border-radius: var(--radius);
+  padding: 32px 20px; text-align: center; background: var(--surface);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.drop-zone.drag { border-color: var(--green); background: var(--green-soft); }
+.drop-zone h3 { font-size: 17px; margin-bottom: 6px; }
+.drop-zone p { color: var(--muted); max-width: 460px; margin: 0 auto 16px; }
+.review-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+table.review { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+table.review th, table.review td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.review th { font-size: 12.5px; color: var(--muted); font-weight: 600; background: var(--surface-2); }
+table.review tr:last-child td { border-bottom: none; }
+table.review tr.dup td { opacity: 0.55; }
+table.review select { padding: 6px 8px; font-size: 13.5px; }
+.map-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.map-row label { font-size: 13px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
+
+/* ---------- Footer ---------- */
+.site-footer { max-width: 1080px; margin: 0 auto; padding: 8px 16px 48px; color: var(--muted); font-size: 14px; }
+.footer-blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.footer-block { padding: 20px; }
+.footer-block h3 { color: var(--ink); font-size: 16px; margin-bottom: 4px; }
+.footer-block p { margin-bottom: 14px; }
+.footer-block .btn { width: 100%; }
+.version-line { font-weight: 600; color: var(--ink); }
+.credit-line { display: flex; align-items: center; gap: 9px; margin-top: 10px; color: var(--ink); font-weight: 600; }
+.credit-tile { width: 26px; height: 26px; border-radius: 7px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; flex-shrink: 0; }
+.credit-tile img { width: 20px; height: 20px; object-fit: contain; }
+.support-line { margin-top: 6px; }
+.footer-links { margin-top: 14px; line-height: 2; }
+.footer-links a { text-decoration: none; font-weight: 600; }
+
+/* ---------- Toasts, modals, terms gate ---------- */
+#toastWrap { position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px; z-index: 400; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(92vw, 460px); pointer-events: none; }
+.toast {
+  background: var(--ink); color: var(--bg);
+  padding: 11px 16px; border-radius: var(--radius-md);
+  font-size: 14px; font-weight: 500; box-shadow: var(--shadow-lg);
+  animation: toastIn 0.22s ease; max-width: 100%;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.wn-backdrop, .modal-backdrop {
+  position: fixed; inset: 0; z-index: 350;
+  background: rgba(15, 20, 17, 0.5);
+  display: flex; align-items: flex-end; justify-content: center; padding: 16px;
+}
+.wn-card h2, .modal-card h2 { font-size: 20px; margin-bottom: 10px; }
+.wn-ver { font-weight: 700; margin-top: 12px; color: var(--green-deep); }
+html.dark .wn-ver { color: var(--green); }
+.wn-card ul, .modal-card ul { padding-left: 20px; }
+.wn-card li, .modal-card li { margin: 5px 0; }
+.terms-gate { position: fixed; inset: 0; z-index: 130; background: var(--bg); overflow-y: auto; display: flex; align-items: flex-start; justify-content: center; padding: 24px 16px; }
+.terms-gate-inner { width: 100%; max-width: 560px; margin: auto 0; }
+.terms-gate-card { padding: 28px 24px; }
+.terms-gate-logo { width: 56px; height: 56px; display: block; margin-bottom: 14px; }
+.terms-gate-logo img { width: 100%; height: 100%; object-fit: contain; }
+.terms-gate-intro { color: var(--muted); margin: 6px 0 14px; }
+.terms-gate-list { padding-left: 20px; margin-bottom: 16px; }
+.terms-gate-list li { margin: 6px 0; }
+.terms-gate-actions { margin-top: 20px; }
+.terms-doc h2 { font-size: 19px; margin: 22px 0 8px; }
+.terms-doc h2:first-child { margin-top: 0; }
+.terms-doc p, .terms-doc li { color: var(--muted); margin: 6px 0; }
+.terms-doc ul, .terms-doc ol { padding-left: 20px; }
+
+/* ---------- Bottom nav (mobile) ---------- */
+.bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line);
+  display: none;
+}
+.bottom-nav-inner { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+.bottom-nav a {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 9px 2px calc(9px + env(safe-area-inset-bottom));
+  font-size: 11px; font-weight: 600; color: var(--muted); text-decoration: none;
+}
+.bottom-nav a svg { width: 21px; height: 21px; }
+.bottom-nav a.on { color: var(--green-dark); }
+html.dark .bottom-nav a.on { color: var(--green); }
+.bottom-nav .nav-add { color: var(--green-dark); }
+.bottom-nav .nav-add .nav-add-ico {
+  width: 40px; height: 40px; margin-top: -20px; border-radius: 50%;
+  background: var(--green); color: #fff;
+  display: grid; place-items: center;
+  border: 3px solid var(--surface);
+  box-shadow: var(--shadow);
+}
+.bottom-nav .nav-add .nav-add-ico svg { width: 20px; height: 20px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+  .kpi:last-child { grid-column: 1 / -1; }
+  .split { grid-template-columns: 1fr; gap: 8px; }
+  .filters { grid-template-columns: 1fr 1fr; }
+  .filters .search-wrap { grid-column: 1 / -1; }
+  .footer-blocks { grid-template-columns: 1fr; }
+  .brand-tag { display: none; }
+  .hero-balance .hero-amount { font-size: 34px; }
+}
+@media (max-width: 560px) {
+  .page { padding-bottom: 110px; }
+  .bottom-nav { display: block; }
+  .cat-grid { grid-template-columns: repeat(3, 1fr); }
+  .map-row { grid-template-columns: 1fr; }
+  .hero-balance { padding: 20px; }
+  .hero-balance .hero-logo { width: 40px; height: 40px; }
+  .row { padding: 12px 14px; }
+  .modal-card { padding: 20px; }
+  .wn-backdrop, .modal-backdrop { padding: 0; align-items: flex-end; }
+  .wn-card, .modal-card.sheet { border-radius: var(--radius-lg) var(--radius-lg) 0 0; max-height: 88vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .view.active { animation: none; }
+}
+
+/* ---------- Maintenance timer ---------- */
+.maintenance-timer { font-family: var(--font-head); font-size: 20px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.maintenance-timer.checking { font-size: 16px; color: var(--muted); }
+
+/* ---------- View extras ---------- */
+.view-desc { color: var(--muted); margin: -8px 0 18px; max-width: 560px; }
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 14px; font-weight: 600; color: var(--muted);
+  margin-bottom: 10px; padding: 4px 0;
+}
+.back-btn svg { width: 16px; height: 16px; }
+.back-btn:hover { color: var(--ink); }
+.note { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.lbl { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.lbl.mtop { margin-top: 16px; }
+
+/* ---------- Settings rows ---------- */
+.set-card { padding: 20px; }
+.set-row { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+.set-row:last-child { border-bottom: none; }
+.set-row .set-main { flex: 1; min-width: 0; }
+.set-row .set-title { font-weight: 600; }
+.set-row .set-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.set-row .btn { flex-shrink: 0; }
+
+/* ---------- Budget view ---------- */
+.cat-budget-row { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.cat-budget-row:last-child { border-bottom: none; }
+.cat-budget-row .bar-ico { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); }
+.cat-budget-row .bar-ico svg { width: 16px; height: 16px; }
+.cat-budget-row .cb-name { font-weight: 600; font-size: 14px; }
+.cat-budget-row .cb-track { grid-column: 2 / 4; height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.cat-budget-row .cb-track > i { display: block; height: 100%; border-radius: 999px; background: var(--green); }
+.cat-budget-row .cb-track.warn > i { background: var(--amber); }
+.cat-budget-row .cb-track.over > i { background: var(--red); }
+.cat-budget-row .cb-input { width: 130px; text-align: right; padding: 7px 10px; font-size: 14px; }
+.cat-budget-row .cb-spent { font-size: 13px; color: var(--muted); text-align: right; }
+
+/* ---------- Import ---------- */
+.mode-note { margin-top: 10px; }
+.review-count { font-size: 14px; font-weight: 600; margin: 14px 0 8px; }
+.parse-error { margin-top: 14px; padding: 13px 16px; border-radius: var(--radius-md); background: var(--red-soft); color: var(--red-dark); font-size: 14px; line-height: 1.5; }
+html.dark .parse-error { color: var(--red); }
+.file-chip { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; margin-top: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Contact and coffee ---------- */
+.contact-card, .coffee-form-card { padding: 20px; max-width: 560px; }
+.donate-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.donate-qr-card { padding: 20px; text-align: center; }
+.donate-qr { width: 100%; max-width: 300px; margin: 0 auto; border-radius: var(--radius-md); }
+.donate-qr-line { font-weight: 600; margin-top: 12px; }
+.donate-qr-name { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.donate-shot-preview { margin-top: 12px; }
+.donate-shot-preview img { max-width: 100%; max-height: 220px; border-radius: var(--radius-md); border: 1px solid var(--line); }
+.coffee-list .row { padding: 12px 16px; }
+.coffee-thumb { width: 44px; height: 44px; border-radius: 9px; object-fit: cover; border: 1px solid var(--line); flex-shrink: 0; }
+.coffee-ico { width: 44px; height: 44px; border-radius: 9px; background: var(--green-soft); color: var(--green-deep); display: grid; place-items: center; flex-shrink: 0; }
+.coffee-ico svg { width: 22px; height: 22px; }
+html.dark .coffee-ico { color: var(--green); }
+
+/* Brewing state: the cup fills with coffee while the screenshot saves. */
+.brew-cup-wrap { display: grid; place-items: center; padding: 12px 0 4px; }
+.brew-cup { width: 120px; height: 110px; }
+.brew-coffee { animation: brewFill 1.2s ease forwards; }
+@keyframes brewFill { from { transform: translateY(48px); } to { transform: translateY(0); } }
+.brew-steam { opacity: 0; animation: steamUp 1.6s ease-in-out infinite; }
+.brew-steam.s2 { animation-delay: 0.5s; }
+@keyframes steamUp { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-6px); } }
+.brew-text { text-align: center; font-weight: 600; margin-top: 8px; }
+
+/* Thanks state: checkmark draws itself, circle pops, text slides up, shapes burst. */
+.thanks-burst { position: relative; height: 0; }
+.burst-dot, .burst-plus { position: absolute; left: 50%; top: 0; opacity: 0; animation: burstFly 1s ease-out forwards; }
+.burst-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.burst-plus { color: var(--amber); font-weight: 700; font-style: normal; }
+.burst-dot.b1 { animation-delay: 0.15s; --dx: -70px; --dy: -46px; }
+.burst-dot.b2 { animation-delay: 0.2s; --dx: 64px; --dy: -52px; background: var(--red); }
+.burst-dot.b3 { animation-delay: 0.25s; --dx: -46px; --dy: 30px; background: var(--amber); }
+.burst-dot.b4 { animation-delay: 0.3s; --dx: 52px; --dy: 26px; }
+.burst-dot.b5 { animation-delay: 0.35s; --dx: 0; --dy: -64px; background: var(--red); }
+.burst-dot.b6 { animation-delay: 0.4s; --dx: -84px; --dy: 4px; background: var(--amber); }
+.burst-plus.p1 { animation-delay: 0.2s; --dx: -58px; --dy: -60px; }
+.burst-plus.p2 { animation-delay: 0.28s; --dx: 70px; --dy: -20px; }
+.burst-plus.p3 { animation-delay: 0.32s; --dx: -70px; --dy: 44px; }
+.burst-plus.p4 { animation-delay: 0.38s; --dx: 56px; --dy: 48px; }
+@keyframes burstFly { from { opacity: 1; transform: translate(0, 0) scale(1); } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); } }
+.thanks-check { display: grid; place-items: center; padding: 8px 0 4px; }
+.thanks-check svg { width: 80px; height: 80px; }
+.thanks-circle { stroke-dasharray: 100; stroke-dashoffset: 100; animation: drawStroke 0.6s ease forwards, popIn 0.4s ease 0.1s; transform-origin: center; }
+.thanks-tick { stroke-dasharray: 100; stroke-dashoffset: 100; animation: drawStroke 0.45s ease 0.5s forwards; }
+@keyframes drawStroke { to { stroke-dashoffset: 0; } }
+@keyframes popIn { 0% { transform: scale(0.92); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+.thanks-title { text-align: center; font-size: 20px; margin-top: 6px; animation: riseIn 0.4s ease 0.35s both; }
+@keyframes riseIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 768px) {
+  .donate-layout { grid-template-columns: 1fr; }
+}
+
+</style>
+</head>
+<body>
+
+<div id="bootLoader" aria-hidden="true">
+  <div class="boot-inner">
+    <img class="boot-logo" src="logo-green.png" alt="">
+    <p class="boot-name">NES Finance</p>
+    <div class="boot-bar track"><i id="bootBarFill"></i></div>
+  </div>
+</div>
+<div id="maintenanceScreen" class="maintenance hidden" aria-hidden="true">
+  <div class="maintenance-inner">
+    <img class="maintenance-logo" src="logo-green.png" alt="">
+    <h1 data-i18n="Under maintenance">Under maintenance</h1>
+    <p data-i18n="We're updating NES Finance. We'll be back soon.">We're updating NES Finance. We'll be back soon.</p>
+    <p class="maintenance-timer" id="maintenanceTimer">Back in about 10:00</p>
+  </div>
+</div>
+<script>
+/* Loading screen: never sticks, hides at 2.5s even if the app script fails. */
+window.__bootStart = Date.now();
+try { var __bf = document.getElementById('bootBarFill'); if (__bf) __bf.style.width = '15%'; } catch (e) {}
+setTimeout(function () { var el = document.getElementById('bootLoader'); if (el) el.classList.add('boot-done'); }, 2500);
+</script>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#home" id="brandLink">
+      <span class="brand-tile"><img src="logo-green.png" alt="NES Finance logo"></span>
+      <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15v-4"/><path d="M12 13V7"/><path d="M17 11V5"/></svg></span>
+      <span>
+        <span class="brand-name">NES Finance</span><br>
+        <span class="brand-tag" data-i18n="Track every kyat.">Track every kyat.</span>
+      </span>
+    </a>
+    <div class="header-spacer"></div>
+    <div class="seg lang-seg" id="langSeg" role="group" aria-label="Language">
+      <button type="button" data-lang="en" class="on">EN</button>
+      <button type="button" data-lang="my">MY</button>
+    </div>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+      <svg id="themeIconSun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- ================= DASHBOARD ================= -->
+  <section class="view" id="view-home">
+    <div class="hero">
+      <div class="hero-balance">
+        <span class="hero-logo"><img src="logo-green-tile.png" alt=""></span>
+        <p class="hero-label" data-i18n="Balance">Balance</p>
+        <p class="hero-amount num" id="heroBalance">0 Ks</p>
+        <p class="hero-sub">
+          <span><span id="heroIncomeLabel" data-i18n="Income this month">Income this month</span>: <b class="num" id="heroIncome">0 Ks</b></span>
+          <span><span id="heroSpentLabel" data-i18n="Spent this month">Spent this month</span>: <b class="num" id="heroSpent">0 Ks</b></span>
+        </p>
+      </div>
+    </div>
+    <div class="kpi-grid">
+      <div class="card kpi">
+        <p class="kpi-label" data-i18n="Spent this month">Spent this month</p>
+        <p class="kpi-value out num" id="kpiMonth">0 Ks</p>
+        <p class="kpi-sub" id="kpiMonthSub"></p>
+      </div>
+      <div class="card kpi">
+        <p class="kpi-label" data-i18n="Spent this week">Spent this week</p>
+        <p class="kpi-value out num" id="kpiWeek">0 Ks</p>
+        <p class="kpi-sub" id="kpiWeekSub"></p>
+      </div>
+      <div class="card kpi">
+        <p class="kpi-label" data-i18n="Spent today">Spent today</p>
+        <p class="kpi-value out num" id="kpiToday">0 Ks</p>
+        <p class="kpi-sub" id="kpiTodaySub"></p>
+      </div>
+    </div>
+    <div class="section">
+      <div class="card budget-card" id="budgetCard"></div>
+    </div>
+    <div class="section">
+      <div class="section-head">
+        <h2 data-i18n="Where the money went">Where the money went</h2>
+        <a href="#transactions" data-i18n="See all">See all</a>
+      </div>
+      <div class="card split" id="breakdownCard"></div>
+    </div>
+    <div class="section">
+      <div class="section-head">
+        <h2 data-i18n="Recent transactions">Recent transactions</h2>
+        <a href="#transactions" data-i18n="See all">See all</a>
+      </div>
+      <div class="card tx-list" id="recentList"></div>
+    </div>
+    <div class="section">
+      <a class="btn block" href="#add" data-i18n="Add expense"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add expense</a>
+    </div>
+  </section>
+
+  <!-- ================= TRANSACTIONS ================= -->
+  <section class="view" id="view-transactions">
+    <div class="view-head">
+      <h1 data-i18n="Transactions">Transactions</h1>
+      <p data-i18n="Every expense and income, newest first. Search, filter, edit or delete any entry.">Every expense and income, newest first. Search, filter, edit or delete any entry.</p>
+    </div>
+    <div class="filters">
+      <div class="search-wrap">
+        <input class="input" id="txSearch" type="search" data-i18n-ph="Search description or note" placeholder="Search description or note" aria-label="Search transactions">
+      </div>
+      <select class="select" id="txCatFilter" aria-label="Filter by category"></select>
+      <select class="select" id="txMethodFilter" aria-label="Filter by payment method"></select>
+      <div class="date-row">
+        <input class="input" id="txFrom" type="date" aria-label="From date">
+        <input class="input" id="txTo" type="date" aria-label="To date">
+      </div>
+    </div>
+    <div class="toolbar-row" style="margin-bottom: 14px;">
+      <span class="badge" id="txCount"></span>
+      <span class="spacer"></span>
+      <a class="btn ghost small" href="#import" data-i18n="Import file">Import file</a>
+      <a class="btn small" href="#add" data-i18n="Add expense">Add expense</a>
+    </div>
+    <div class="card tx-list" id="txList"></div>
+  </section>
+
+  <!-- ================= ADD / EDIT ================= -->
+  <section class="view" id="view-add">
+    <div class="view-head">
+      <h1 id="addTitle" data-i18n="Add expense">Add expense</h1>
+      <p data-i18n="Log an expense or income in MMK. Everything is saved only on this device.">Log an expense or income in MMK. Everything is saved only on this device.</p>
+    </div>
+    <div class="card form-card" style="max-width: 560px;">
+      <form id="addForm">
+        <div class="field">
+          <div class="seg type-seg" id="typeSeg" role="group" aria-label="Type">
+            <button type="button" data-type="expense" class="on" data-i18n="Expense">Expense</button>
+            <button type="button" data-type="income" data-i18n="Income">Income</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="addAmount" data-i18n="Amount (MMK)">Amount (MMK)</label>
+          <div class="amount-wrap">
+            <input class="input amount-input num" id="addAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" required>
+            <span class="amount-cur">Ks</span>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl" id="catLabel" data-i18n="Category">Category</span>
+          <div class="cat-grid" id="catGrid" role="radiogroup" aria-labelledby="catLabel"></div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="addDesc" data-i18n="Description">Description</label>
+          <input class="input" id="addDesc" type="text" autocomplete="off" maxlength="120" data-i18n-ph="What was it for?" placeholder="What was it for?">
+        </div>
+        <div class="field">
+          <label class="lbl" for="addDate" data-i18n="Date">Date</label>
+          <input class="input" id="addDate" type="date" required>
+        </div>
+        <div class="field">
+          <label class="lbl" for="addMethod" data-i18n="Payment method">Payment method</label>
+          <select class="select" id="addMethod"></select>
+        </div>
+        <div class="field">
+          <label class="lbl" for="addNote" data-i18n="Note (optional)">Note (optional)</label>
+          <textarea class="input" id="addNote" maxlength="300" data-i18n-ph="Anything to remember?" placeholder="Anything to remember?"></textarea>
+        </div>
+        <div class="toolbar-row">
+          <button class="btn" type="submit" id="addSaveBtn" data-i18n="Save expense">Save expense</button>
+          <button class="btn ghost" type="button" id="addCancelBtn" data-i18n="Cancel">Cancel</button>
+          <span class="spacer"></span>
+          <button class="btn danger hidden" type="button" id="addDeleteBtn" data-i18n="Delete">Delete</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= IMPORT ================= -->
+  <section class="view" id="view-import">
+    <div class="view-head">
+      <h1 data-i18n="Import file">Import file</h1>
+      <p data-i18n="Upload an Excel or CSV file, or a KBZPay statement. Review every row before anything is saved.">Upload an Excel or CSV file, or a KBZPay statement. Review every row before anything is saved.</p>
+    </div>
+    <div class="card form-card" style="max-width: 680px;">
+      <div class="seg" id="importModeSeg" role="group" aria-label="Import type">
+        <button type="button" data-mode="excel" class="on" data-i18n="Excel / CSV">Excel / CSV</button>
+        <button type="button" data-mode="kbzpay" data-i18n="KBZPay">KBZPay</button>
+      </div>
+      <p class="note mode-note" id="importModeNote" data-i18n="Excel (.xlsx) or CSV files with columns for date, description, amount and category.">Excel (.xlsx) or CSV files with columns for date, description, amount and category.</p>
+      <div class="drop-zone" id="importDrop" style="margin-top: 16px;">
+        <h3 data-i18n="Drop your file here">Drop your file here</h3>
+        <p data-i18n="Or choose a file from your device. Nothing leaves this device, the file is read in your browser only.">Or choose a file from your device. Nothing leaves this device, the file is read in your browser only.</p>
+        <button class="btn" type="button" id="importPickBtn" data-i18n="Choose a file">Choose a file</button>
+        <input class="hidden" id="importFile" type="file" accept=".xlsx,.xls,.csv,.pdf">
+        <div id="importFileChip"></div>
+      </div>
+      <div id="importError" class="parse-error hidden" role="alert"></div>
+      <div id="importMap" class="hidden" style="margin-top: 18px;">
+        <h3 style="font-size: 16px; margin-bottom: 12px;" data-i18n="Match the columns">Match the columns</h3>
+        <div id="importMapRows"></div>
+        <p class="review-count" id="importCount"></p>
+        <div class="review-table-wrap">
+          <table class="review" id="importReviewTable">
+            <thead><tr><th data-i18n="Date">Date</th><th data-i18n="Description">Description</th><th data-i18n="Type">Type</th><th data-i18n="Amount (MMK)">Amount (MMK)</th><th data-i18n="Category">Category</th><th data-i18n="Status">Status</th></tr></thead>
+            <tbody id="importReviewBody"></tbody>
+          </table>
+        </div>
+        <div class="toolbar-row" style="margin-top: 16px;">
+          <button class="btn" type="button" id="importGoBtn" data-i18n="Import these transactions">Import these transactions</button>
+          <button class="btn ghost" type="button" id="importCancelBtn" data-i18n="Cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BUDGET ================= -->
+  <section class="view" id="view-budget">
+    <div class="view-head">
+      <h1 data-i18n="Budget">Budget</h1>
+      <p data-i18n="Set a monthly budget and a limit per category. The bar turns amber at 80% and red when you go over.">Set a monthly budget and a limit per category. The bar turns amber at 80% and red when you go over.</p>
+    </div>
+    <div class="card form-card" style="max-width: 560px; margin-bottom: 16px;">
+      <form id="budgetForm">
+        <div class="field">
+          <label class="lbl" for="budgetMonthInput" data-i18n="Monthly budget (MMK)">Monthly budget (MMK)</label>
+          <div class="amount-wrap">
+            <input class="input amount-input num" id="budgetMonthInput" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+            <span class="amount-cur">Ks</span>
+          </div>
+          <p class="hint" data-i18n="Leave it empty for no monthly limit.">Leave it empty for no monthly limit.</p>
+        </div>
+        <div class="toolbar-row">
+          <button class="btn" type="submit" data-i18n="Save budget">Save budget</button>
+        </div>
+      </form>
+    </div>
+    <div class="card form-card" style="max-width: 680px;">
+      <h3 style="font-size: 16px; margin-bottom: 6px;" data-i18n="Category budgets">Category budgets</h3>
+      <p class="note" style="margin-bottom: 8px;" data-i18n="Limits are for this month. Leave a category empty for no limit.">Limits are for this month. Leave a category empty for no limit.</p>
+      <div id="catBudgetList"></div>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section class="view" id="view-settings">
+    <div class="view-head">
+      <h1 data-i18n="Settings">Settings</h1>
+      <p data-i18n="Export your data, manage your budget, and clear everything if you ever need to start over.">Export your data, manage your budget, and clear everything if you ever need to start over.</p>
+    </div>
+    <div class="card set-card" style="max-width: 680px;">
+      <div class="set-row">
+        <div class="set-main">
+          <p class="set-title" data-i18n="Export as Excel">Export as Excel</p>
+          <p class="set-sub" data-i18n="Download all transactions as an .xlsx file.">Download all transactions as an .xlsx file.</p>
+        </div>
+        <button class="btn ghost small" type="button" id="exportXlsxBtn" data-i18n="Download .xlsx">Download .xlsx</button>
+      </div>
+      <div class="set-row">
+        <div class="set-main">
+          <p class="set-title" data-i18n="Export as CSV">Export as CSV</p>
+          <p class="set-sub" data-i18n="Download all transactions as a .csv file.">Download all transactions as a .csv file.</p>
+        </div>
+        <button class="btn ghost small" type="button" id="exportCsvBtn" data-i18n="Download .csv">Download .csv</button>
+      </div>
+      <div class="set-row">
+        <div class="set-main">
+          <p class="set-title" data-i18n="Monthly budget">Monthly budget</p>
+          <p class="set-sub" id="settingsBudgetSub"></p>
+        </div>
+        <a class="btn ghost small" href="#budget" data-i18n="Set budget">Set budget</a>
+      </div>
+      <div class="set-row">
+        <div class="set-main">
+          <p class="set-title" data-i18n="Your data stays on this device">Your data stays on this device</p>
+          <p class="set-sub" data-i18n="Transactions are saved in this browser only. Nothing is sent to a server, and there is no account.">Transactions are saved in this browser only. Nothing is sent to a server, and there is no account.</p>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="set-main">
+          <p class="set-title" data-i18n="Clear all data">Clear all data</p>
+          <p class="set-sub" data-i18n="Delete every transaction, budget and coffee record from this device. This cannot be undone.">Delete every transaction, budget and coffee record from this device. This cannot be undone.</p>
+        </div>
+        <button class="btn danger small" type="button" id="clearDataBtn" data-i18n="Clear data">Clear data</button>
+      </div>
+    </div>
+    <div class="card set-card" style="max-width: 680px; margin-top: 16px;">
+      <p class="note"><span data-i18n="About">About</span> &middot; <span class="version-line" id="settingsVersion" data-no-i18n></span></p>
+      <p class="note" style="margin-top: 6px;"><a href="#terms" data-i18n="Terms and Conditions">Terms and Conditions</a> &middot; <a href="#cookies" data-i18n="Cookie Policy">Cookie Policy</a> &middot; <a href="#contact" data-i18n="Contact us">Contact us</a></p>
+    </div>
+  </section>
+
+  <!-- ================= TERMS ================= -->
+  <section class="view" id="view-terms">
+    <div class="view-head">
+      <h1>Terms and Conditions</h1>
+      <p>Last updated: 9 December 2026. Version 1.0.</p>
+    </div>
+    <div class="card form-card terms-doc" style="max-width: 720px;" data-no-i18n>
+      <h2>1. Acceptance of these terms</h2>
+      <p>By using NES Finance, you agree to these Terms and Conditions. If you do not agree, do not use the app. These terms apply to the NES Finance web app and to every feature inside it.</p>
+      <h2>2. What NES Finance is</h2>
+      <p>NES Finance is a personal expense tracker for Myanmar kyat (MMK). It lets you log expenses and income, set budgets, import transaction files from Excel, CSV, and KBZPay statements, and export your data. The app runs fully in your web browser. There is no account, no sign-in, and no server that stores your data.</p>
+      <h2>3. Your responsibilities</h2>
+      <p>You are responsible for the amounts, dates, and files you enter or import. Check imported rows before you save them, because the app cannot know whether a file is correct. You are responsible for having the right to use any file you import, including bank and payment statements. Do not use the app to record anything unlawful.</p>
+      <h2>4. Your data stays on your device</h2>
+      <p>Transactions, budgets, and coffee records are saved in your browser on this device only, using local storage and IndexedDB. Nothing is sent to a server. If you clear your browser data, uninstall the browser, or switch devices, your records are gone unless you exported them first. Export your data regularly if it matters to you.</p>
+      <h2>5. Imported files</h2>
+      <p>Files you upload are read in your browser only. Excel and CSV files are parsed on your device. KBZPay PDF statements are read with a text extractor that runs in your browser. The app shows every parsed row for review before saving, and it skips rows that look like duplicates. Parsing is best effort: a statement in an unexpected layout may parse partly or not at all. Always review the preview before importing.</p>
+      <h2>6. Money and accuracy</h2>
+      <p>All amounts are in Myanmar kyat (MMK) only. NES Finance is a tracking tool, not a bank, a payment service, or financial advice. Totals, budgets, and balances are calculated from the records you enter, so they are only as correct as your records. Do not rely on the app as your only record for tax, business, or legal purposes.</p>
+      <h2>7. Intellectual property</h2>
+      <p>The NES Finance name, logo, design, and code belong to HEZ Lab. You may use the app for your own personal tracking. You may not copy, resell, or rebrand the app or its logo without permission.</p>
+      <h2>8. Availability and changes</h2>
+      <p>The app is provided as is, without any promise that it will always be available or free of errors. Features may change, and these terms may be updated. When the terms change, the version number changes and you will be asked to agree again.</p>
+      <h2>9. Limitation of liability</h2>
+      <p>To the fullest extent allowed by law, HEZ Lab is not liable for any loss caused by using the app, including lost records, wrong totals from wrong entries, or problems with imported files. Your records are your responsibility.</p>
+      <h2>10. Governing law</h2>
+      <p>These terms are governed by the laws of Myanmar. Any dispute about the app will be handled under Myanmar law.</p>
+      <h2>11. Contact</h2>
+      <p>Questions about these terms: email <a href="mailto:hezlabdev@gmail.com">hezlabdev@gmail.com</a> or message us on Telegram at <a href="https://t.me/henzofflimits" target="_blank" rel="noopener">t.me/henzofflimits</a>.</p>
+    </div>
+  </section>
+
+  <!-- ================= COOKIE POLICY ================= -->
+  <section class="view" id="view-cookies">
+    <div class="view-head">
+      <h1>Cookie Policy</h1>
+      <p>Last updated: 9 December 2026. Version 1.0.</p>
+    </div>
+    <div class="card form-card terms-doc" style="max-width: 720px;" data-no-i18n>
+      <h2>What we store</h2>
+      <p>NES Finance stores data in your browser only. It uses local storage for your settings (theme, language, budget, and whether you agreed to the terms) and IndexedDB for your transactions and coffee records. This data never leaves your device.</p>
+      <h2>No tracking cookies</h2>
+      <p>NES Finance does not set advertising cookies and does not track you across websites. There are no analytics beacons and no third-party trackers in the app.</p>
+      <h2>Third-party libraries</h2>
+      <p>The app loads open-source libraries from public CDNs to read files: SheetJS for Excel files and PDF.js for PDF statements. Those CDNs may log your visit in their own server logs, as any website does. They do not receive your transactions or your files. Your files are read in your browser only.</p>
+      <h2>Fonts</h2>
+      <p>Fonts are loaded from Google Fonts. Google may log the font request. No transaction data is sent with it.</p>
+      <h2>Clearing stored data</h2>
+      <p>You can delete everything NES Finance stored by using "Clear all data" in Settings, or by clearing your browser's site data. Export your transactions first if you want to keep them.</p>
+      <h2>Contact</h2>
+      <p>Questions about this policy: email <a href="mailto:hezlabdev@gmail.com">hezlabdev@gmail.com</a>.</p>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section class="view" id="view-contact">
+    <div class="view-head">
+      <h1 data-i18n="Contact us">Contact us</h1>
+      <p class="view-desc" data-i18n="Ask us anything, we will get back to you.">Ask us anything, we will get back to you.</p>
+    </div>
+    <div class="card contact-card">
+      <form id="contactForm">
+        <div class="field">
+          <label class="lbl" for="contactName" data-i18n="Your name (optional)">Your name (optional)</label>
+          <input class="input" id="contactName" type="text" autocomplete="name">
+        </div>
+        <div class="field">
+          <label class="lbl" for="contactQuestion" data-i18n="Your question">Your question</label>
+          <textarea class="input" id="contactQuestion" rows="5" data-i18n-ph="Write your question here" placeholder="Write your question here" required></textarea>
+        </div>
+        <div class="toolbar-row">
+          <button class="btn" type="submit" data-i18n="Send">Send</button>
+          <a class="btn ghost" href="https://t.me/henzofflimits" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg><span data-i18n="Message us on Telegram">Message us on Telegram</span></a>
+          <a class="btn ghost" href="mailto:hezlabdev@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M22 6l-10 7L2 6"/></svg><span data-i18n="Email us">Email us</span></a>
+        </div>
+        <p class="note" style="margin-top: 14px;" data-i18n="Your question opens in Telegram. Nothing is sent from this app.">Your question opens in Telegram. Nothing is sent from this app.</p>
+        <p class="note" style="margin-top: 10px;"><span data-i18n="Email">Email</span>: <a href="mailto:hezlabdev@gmail.com">hezlabdev@gmail.com</a></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= COFFEE ================= -->
+  <section class="view" id="view-coffee">
+    <div class="view-head">
+      <h1 data-i18n="Buy the creator a cup of coffee">Buy the creator a cup of coffee</h1>
+      <p class="view-desc" data-i18n="Help keep NES Finance free with a cup of coffee.">Help keep NES Finance free with a cup of coffee.</p>
+    </div>
+    <div class="donate-layout">
+      <div class="card donate-qr-card">
+        <img class="donate-qr" src="kbzpay-qr.jpg" alt="KBZPay QR code to buy the creator a cup of coffee">
+        <p class="donate-qr-line" data-i18n="Use KBZPay Scan to pay me">Use KBZPay Scan to pay me</p>
+        <p class="donate-qr-name">Thitsar (******2394)</p>
+      </div>
+      <div class="card coffee-form-card" id="coffeeFormCard">
+        <h3 data-i18n="Your coffee">Your coffee</h3>
+        <form id="coffeeForm" style="margin-top: 12px;">
+          <div class="field">
+            <label class="lbl" for="coffeeName" data-i18n="Your name (optional)">Your name (optional)</label>
+            <input class="input" id="coffeeName" type="text" autocomplete="name">
+          </div>
+          <div class="field">
+            <label class="lbl" for="coffeeAmount" data-i18n="Coffee amount (MMK, optional)">Coffee amount (MMK, optional)</label>
+            <input class="input" id="coffeeAmount" type="number" min="0" inputmode="numeric" placeholder="10000">
+          </div>
+          <div class="field">
+            <label class="lbl" for="coffeeShot" data-i18n="Payment screenshot">Payment screenshot</label>
+            <div class="toolbar-row">
+              <button class="btn ghost" type="button" id="coffeeShotBtn" data-i18n="Choose a screenshot">Choose a screenshot</button>
+              <span class="note" id="coffeeShotName" data-i18n="No file chosen">No file chosen</span>
+            </div>
+            <input class="hidden" id="coffeeShot" type="file" accept="image/*">
+            <div id="coffeeShotPreview" class="donate-shot-preview hidden"></div>
+          </div>
+          <div class="toolbar-row">
+            <button class="btn" type="submit" data-i18n="Buy the coffee">Buy the coffee</button>
+          </div>
+          <p class="note" style="margin-top: 14px;" data-i18n="Nothing is sent to a server. Your coffees are saved only on this device.">Nothing is sent to a server. Your coffees are saved only on this device.</p>
+        </form>
+      </div>
+      <div class="card coffee-form-card hidden" id="coffeeBrewingCard">
+        <div class="brew-cup-wrap">
+          <svg class="brew-cup" viewBox="0 0 120 110" fill="none" aria-hidden="true">
+            <defs>
+              <clipPath id="brewClip"><path d="M25 45h70v32a16 16 0 0 1-16 16H41a16 16 0 0 1-16-16z"/></clipPath>
+            </defs>
+            <g clip-path="url(#brewClip)">
+              <rect class="brew-coffee" x="25" y="45" width="70" height="48" fill="#8b5e34"/>
+            </g>
+            <path d="M25 45h70v32a16 16 0 0 1-16 16H41a16 16 0 0 1-16-16z" stroke="#16a34a" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M95 52h6a10 10 0 0 1 0 20h-6" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+            <path class="brew-steam s1" d="M45 34c0-6 6-6 6-12" stroke="#9ca3af" stroke-width="3" stroke-linecap="round"/>
+            <path class="brew-steam s2" d="M60 34c0-6 6-6 6-12" stroke="#9ca3af" stroke-width="3" stroke-linecap="round"/>
+            <path d="M20 100h80" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="brew-text" data-i18n="Brewing your cup of coffee...">Brewing your cup of coffee...</p>
+      </div>
+      <div class="card coffee-form-card hidden" id="coffeeThanksCard">
+        <div class="thanks-burst" aria-hidden="true">
+          <i class="burst-dot b1"></i><i class="burst-dot b2"></i><i class="burst-dot b3"></i><i class="burst-dot b4"></i><i class="burst-dot b5"></i><i class="burst-dot b6"></i>
+          <i class="burst-plus p1">+</i><i class="burst-plus p2">+</i><i class="burst-plus p3">+</i><i class="burst-plus p4">+</i>
+        </div>
+        <div class="thanks-check">
+          <svg viewBox="0 0 80 80" fill="none" aria-hidden="true">
+            <circle class="thanks-circle" cx="40" cy="40" r="34" stroke="#16a34a" stroke-width="5" stroke-linecap="round" pathLength="100"/>
+            <path class="thanks-tick" d="M26 41l10 10 18-20" stroke="#16a34a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="100"/>
+          </svg>
+        </div>
+        <h3 class="thanks-title" data-i18n="Thanks for the coffee">Thanks for the coffee</h3>
+        <p class="note" style="text-align: center;" data-i18n="Coffee saved.">Coffee saved.</p>
+        <div class="toolbar-row" style="justify-content: center; margin-top: 16px;">
+          <a class="btn" href="https://t.me/henzofflimits" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg><span data-i18n="Send the screenshot on Telegram">Send the screenshot on Telegram</span></a>
+          <button class="btn ghost" type="button" id="coffeeAgainBtn" data-i18n="Buy another coffee">Buy another coffee</button>
+        </div>
+      </div>
+      <div class="card coffee-form-card coffee-list" id="coffeeListCard">
+        <h3 data-i18n="Your coffees">Your coffees</h3>
+        <div id="coffeeList" style="margin-top: 8px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-patchnotes">
+    <div class="view-head">
+      <h1 data-i18n="Patch Notes">Patch Notes</h1>
+      <p class="view-desc" data-i18n="Every version of NES Finance, newest first.">Every version of NES Finance, newest first.</p>
+    </div>
+    <div id="patchNotesList"></div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-blocks">
+    <div class="card footer-block">
+      <h3 data-i18n="Contact us">Contact us</h3>
+      <p data-i18n="Ask us anything, we will get back to you.">Ask us anything, we will get back to you.</p>
+      <a class="btn" href="#contact" data-i18n="Contact us">Contact us</a>
+    </div>
+    <div class="card footer-block">
+      <h3 data-i18n="Buy the creator a cup of coffee">Buy the creator a cup of coffee</h3>
+      <p data-i18n="Help keep NES Finance free with a cup of coffee.">Help keep NES Finance free with a cup of coffee.</p>
+      <a class="btn" href="#coffee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M17 10h1a3.5 3.5 0 0 1 0 7h-1"/><path d="M8 2.5c0 1.2 1.2 1.2 1.2 2.4"/><path d="M12.5 2.5c0 1.2 1.2 1.2 1.2 2.4"/></svg><span data-i18n="Buy a coffee">Buy a coffee</span></a>
+    </div>
+  </div>
+  <p data-i18n="NES Finance runs fully in your browser. Your records stay on your device.">NES Finance runs fully in your browser. Your records stay on your device.</p>
+  <p class="version-line" id="footerVersion" data-no-i18n></p>
+  <p class="credit-line"><span class="credit-tile"><img src="hez-lab-logo.png" alt="HEZ Lab logo"></span><span data-i18n="Developed by HEZ Lab">Developed by HEZ Lab</span></p>
+  <p class="support-line"><span data-i18n="Support">Support</span>: <a href="mailto:hezlabdev@gmail.com">hezlabdev@gmail.com</a></p>
+  <p class="footer-links">
+    <a href="#" id="whatsNewLink" data-i18n="What's New">What's New</a> &middot; <a href="#patchnotes" data-i18n="Patch Notes">Patch Notes</a> &middot; <a href="#terms" data-i18n="Terms and Conditions">Terms and Conditions</a> &middot; <a href="#cookies" data-i18n="Cookie Policy">Cookie Policy</a> &middot; <a href="#contact" data-i18n="Contact us">Contact us</a> &middot; <a href="#coffee" data-i18n="Buy a coffee">Buy a coffee</a> &middot; <a href="https://nes-digital-hub.vercel.app" target="_blank" rel="noopener" data-i18n="Support us at NES Digital Hub">Support us at NES Digital Hub</a>
+  </p>
+</footer>
+
+<nav class="bottom-nav" aria-label="Main navigation">
+  <div class="bottom-nav-inner">
+    <a href="#home" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span data-i18n="Home">Home</span></a>
+    <a href="#transactions" data-nav="transactions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-i18n="Transactions">Transactions</span></a>
+    <a href="#add" data-nav="add" class="nav-add"><span class="nav-add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span data-i18n="Add">Add</span></a>
+    <a href="#import" data-nav="import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg><span data-i18n="Import">Import</span></a>
+    <a href="#settings" data-nav="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-i18n="Settings">Settings</span></a>
+  </div>
+</nav>
+
+<div id="toastWrap" aria-live="polite"></div>
+<div id="whatsNewModal" class="wn-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wnTitleText">
+  <div class="wn-card modal-card">
+    <h2><span id="wnTitleText" data-i18n="What's New in">What's New in</span> <span id="wnTitleVer" data-no-i18n></span></h2>
+    <div id="wnBody"></div>
+    <div class="toolbar-row" style="justify-content: flex-end; margin-top: 18px;">
+      <button class="btn" type="button" id="wnGotIt" data-i18n="Got it">Got it</button>
+    </div>
+  </div>
+</div>
+<div id="termsGate" class="terms-gate hidden" role="dialog" aria-modal="true" aria-labelledby="termsGateTitle">
+  <div class="terms-gate-inner">
+    <div class="terms-gate-card modal-card" id="termsGateMain">
+      <span class="terms-gate-logo"><img src="logo-green.png" alt=""></span>
+      <h2 id="termsGateTitle" data-i18n="Terms and Conditions">Terms and Conditions</h2>
+      <p class="terms-gate-intro" data-i18n="Before you use NES Finance, please read and agree to the terms.">Before you use NES Finance, please read and agree to the terms.</p>
+      <ul class="terms-gate-list">
+        <li data-i18n="The app runs fully on your device.">The app runs fully on your device.</li>
+        <li data-i18n="Your records stay on this device, nothing is sent to a server.">Your records stay on this device, nothing is sent to a server.</li>
+        <li data-i18n="You are responsible for the amounts and files you enter or import.">You are responsible for the amounts and files you enter or import.</li>
+        <li data-i18n="The app is provided as is with no warranty.">The app is provided as is with no warranty.</li>
+      </ul>
+      <p><a href="#terms" id="termsGateFullLink" data-i18n="Read the full Terms and Conditions">Read the full Terms and Conditions</a></p>
+      <div class="toolbar-row terms-gate-actions">
+        <button class="btn" type="button" id="termsAgreeBtn" data-i18n="I agree">I agree</button>
+        <button class="btn ghost" type="button" id="termsDeclineBtn" data-i18n="I do not agree">I do not agree</button>
+      </div>
+    </div>
+    <div class="terms-gate-card modal-card hidden" id="termsDeclineCard">
+      <h2 data-i18n="Terms needed to use the app">Terms needed to use the app</h2>
+      <p data-i18n="NES Finance needs the terms agreed to be used. You can review the terms and agree when you are ready.">NES Finance needs the terms agreed to be used. You can review the terms and agree when you are ready.</p>
+      <div class="toolbar-row" style="margin-top: 16px;">
+        <button class="btn" type="button" id="termsReviewBtn" data-i18n="Review terms">Review terms</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<script>
+'use strict';
+/* ================================================================
+   NES Finance v1.0.0 - single-file MMK expense tracker.
+   Table of contents (deep modules, one rule lives in one place):
+   - Core: constants, helpers, settings, language, theme, toast,
+     router, boot screen, Terms gate, What's New, maintenance timer.
+   - Icons: one matching SVG icon set (category + UI icons).
+   - Store: IndexedDB (nes-finance-db) with a localStorage fallback
+     when IndexedDB is unavailable or never opens.
+   - Dashboard: hero balance, KPIs, budget card, category donut
+     and bars, recent transactions.
+   - Transactions: search, filters, list, edit and delete.
+   - Add: expense and income form, category picker, save.
+   - Import: Excel and CSV via SheetJS, KBZPay Excel/CSV/PDF via
+     PDF.js text extraction, column mapping, review, duplicates.
+   - Budget: monthly budget and per-category budgets.
+   - Export: download all data as .xlsx or .csv.
+   - Coffee: buy the creator a cup of coffee, saved on-device only.
+   - App: startup wiring. Calls each module's init, then Core.
+   No sample or demo data: a new account starts completely empty.
+   ================================================================ */
+const Core = (() => {
+/* Version rule: bump the version on every deployment. Patch number for fixes, minor number for new features. */
+/* Rule for future updates: add a new WHATS_NEW entry and bump APP_VERSION, the dialog appears by itself after the update. */
+const APP_VERSION = '1.0.0';
+const TERMS_VERSION = '1.0';
+/* Maintenance mode: set MAINTENANCE = true and deploy to show maintenance during an update, then deploy the new version with MAINTENANCE = false to go live. */
+const MAINTENANCE = false;
+const WHATS_NEW = {
+  '1.0.0': [
+    'NES Finance is here: track every kyat in MMK.',
+    'Add expenses and income with categories, dates, and payment methods.',
+    'Import Excel, CSV, and KBZPay files, with a review step before anything is saved.',
+    'Monthly and per-category budgets with amber and red warnings.',
+    'Export everything as Excel or CSV, and buy the creator a cup of coffee.'
+  ]
+};
+/* Patch Notes dates, one per version in WHATS_NEW. Newest version is listed first in the Patch Notes view. */
+const PATCH_DATES = {
+  '1.0.0': '9 Dec 2026'
+};
+
+/* ---------------- Small helpers ---------------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function fmtKs(n) {
+  const v = Math.round(Number(n) || 0);
+  return v.toLocaleString('en-US') + ' Ks';
+}
+function parseAmount(str) {
+  if (str == null) return NaN;
+  const cleaned = String(str).replace(/[,Ks\u1000\u1001\s]/g, '').replace(/[^\d.\-]/g, '');
+  if (cleaned === '' || cleaned === '-' || cleaned === '.') return NaN;
+  return Number(cleaned);
+}
+function todayISO(d) {
+  const x = d ? new Date(d) : new Date();
+  return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+}
+function monthKey(d) {
+  const x = d ? new Date(d) : new Date();
+  return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0');
+}
+function monthName(key) {
+  const parts = String(key || '').split('-');
+  const y = Number(parts[0]), m = Number(parts[1]);
+  if (!y || !m) return '';
+  const d = new Date(y, m - 1, 1);
+  return d.toLocaleDateString(settings.lang === 'my' ? 'my-MM' : 'en-GB', { month: 'long', year: 'numeric' });
+}
+function fmtDate(iso) {
+  if (!iso) return '';
+  const parts = String(iso).split('-');
+  if (parts.length !== 3) return String(iso);
+  const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  if (isNaN(d)) return String(iso);
+  return d.toLocaleDateString(settings.lang === 'my' ? 'my-MM' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function daysAgoISO(n) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return todayISO(d);
+}
+
+/* ---------------- Settings (one key) ---------------- */
+const SETTINGS_KEY = 'nes_finance_settings';
+const DEFAULT_SETTINGS = {
+  theme: 'light', lang: 'en', lastSeenVersion: '',
+  termsAccepted: false, termsVersion: '', termsDate: '',
+  monthBudget: 0, catBudgets: {}
+};
+let settings = Object.assign({}, DEFAULT_SETTINGS);
+try {
+  const raw = localStorage.getItem(SETTINGS_KEY);
+  if (raw) settings = Object.assign({}, DEFAULT_SETTINGS, JSON.parse(raw));
+} catch (e) { /* keep defaults */ }
+function saveSettingsNow() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* storage full or blocked */ }
+}
+
+/* ---------------- Language ---------------- */
+const I18N_EN = {
+  'Balance': 'Balance', 'Income this month': 'Income this month', 'Spent this month': 'Spent this month',
+  'Spent this week': 'Spent this week', 'Spent today': 'Spent today',
+  'Where the money went': 'Where the money went', 'Recent transactions': 'Recent transactions',
+  'See all': 'See all', 'Add expense': 'Add expense', 'Transactions': 'Transactions',
+  'Every expense and income, newest first. Search, filter, edit or delete any entry.': 'Every expense and income, newest first. Search, filter, edit or delete any entry.',
+  'Search description or note': 'Search description or note', 'Import file': 'Import file',
+  'Track every kyat.': 'Track every kyat.',
+  'Log an expense or income in MMK. Everything is saved only on this device.': 'Log an expense or income in MMK. Everything is saved only on this device.',
+  'Expense': 'Expense', 'Income': 'Income', 'Amount (MMK)': 'Amount (MMK)', 'Category': 'Category',
+  'Description': 'Description', 'What was it for?': 'What was it for?', 'Date': 'Date',
+  'Payment method': 'Payment method', 'Note (optional)': 'Note (optional)',
+  'Anything to remember?': 'Anything to remember?', 'Save expense': 'Save expense', 'Save income': 'Save income',
+  'Cancel': 'Cancel', 'Delete': 'Delete',
+  'Upload an Excel or CSV file, or a KBZPay statement. Review every row before anything is saved.': 'Upload an Excel or CSV file, or a KBZPay statement. Review every row before anything is saved.',
+  'Excel / CSV': 'Excel / CSV', 'KBZPay': 'KBZPay',
+  'Excel (.xlsx) or CSV files with columns for date, description, amount and category.': 'Excel (.xlsx) or CSV files with columns for date, description, amount and category.',
+  'KBZPay statements: Excel, CSV, or the PDF statement from the KBZPay app. Debits become expenses, credits become income.': 'KBZPay statements: Excel, CSV, or the PDF statement from the KBZPay app. Debits become expenses, credits become income.',
+  'Drop your file here': 'Drop your file here',
+  'Or choose a file from your device. Nothing leaves this device, the file is read in your browser only.': 'Or choose a file from your device. Nothing leaves this device, the file is read in your browser only.',
+  'Choose a file': 'Choose a file', 'Match the columns': 'Match the columns',
+  'Type': 'Type', 'Status': 'Status', 'Import these transactions': 'Import these transactions',
+  'Budget': 'Budget',
+  'Set a monthly budget and a limit per category. The bar turns amber at 80% and red when you go over.': 'Set a monthly budget and a limit per category. The bar turns amber at 80% and red when you go over.',
+  'Monthly budget (MMK)': 'Monthly budget (MMK)', 'Leave it empty for no monthly limit.': 'Leave it empty for no monthly limit.',
+  'Save budget': 'Save budget', 'Category budgets': 'Category budgets',
+  'Limits are for this month. Leave a category empty for no limit.': 'Limits are for this month. Leave a category empty for no limit.',
+  'Settings': 'Settings',
+  'Export your data, manage your budget, and clear everything if you ever need to start over.': 'Export your data, manage your budget, and clear everything if you ever need to start over.',
+  'Export as Excel': 'Export as Excel', 'Download all transactions as an .xlsx file.': 'Download all transactions as an .xlsx file.',
+  'Download .xlsx': 'Download .xlsx', 'Export as CSV': 'Export as CSV',
+  'Download all transactions as a .csv file.': 'Download all transactions as a .csv file.',
+  'Download .csv': 'Download .csv', 'Monthly budget': 'Monthly budget', 'Set budget': 'Set budget',
+  'Your data stays on this device': 'Your data stays on this device',
+  'Transactions are saved in this browser only. Nothing is sent to a server, and there is no account.': 'Transactions are saved in this browser only. Nothing is sent to a server, and there is no account.',
+  'Clear all data': 'Clear all data',
+  'Delete every transaction, budget and coffee record from this device. This cannot be undone.': 'Delete every transaction, budget and coffee record from this device. This cannot be undone.',
+  'Clear data': 'Clear data', 'About': 'About',
+  'Contact us': 'Contact us', 'Ask us anything, we will get back to you.': 'Ask us anything, we will get back to you.',
+  'Your name (optional)': 'Your name (optional)', 'Your question': 'Your question',
+  'Write your question here': 'Write your question here', 'Send': 'Send',
+  'Message us on Telegram': 'Message us on Telegram', 'Email us': 'Email us',
+  'Your question opens in Telegram. Nothing is sent from this app.': 'Your question opens in Telegram. Nothing is sent from this app.',
+  'Email': 'Email',
+  'Buy the creator a cup of coffee': 'Buy the creator a cup of coffee',
+  'Help keep NES Finance free with a cup of coffee.': 'Help keep NES Finance free with a cup of coffee.',
+  'Buy a coffee': 'Buy a coffee', 'Your coffee': 'Your coffee',
+  'Coffee amount (MMK, optional)': 'Coffee amount (MMK, optional)', 'Payment screenshot': 'Payment screenshot',
+  'Choose a screenshot': 'Choose a screenshot', 'No file chosen': 'No file chosen', 'Buy the coffee': 'Buy the coffee',
+  'Nothing is sent to a server. Your coffees are saved only on this device.': 'Nothing is sent to a server. Your coffees are saved only on this device.',
+  'Brewing your cup of coffee...': 'Brewing your cup of coffee...', 'Thanks for the coffee': 'Thanks for the coffee',
+  'Coffee saved.': 'Coffee saved.', 'Send the screenshot on Telegram': 'Send the screenshot on Telegram',
+  'Buy another coffee': 'Buy another coffee', 'Your coffees': 'Your coffees',
+  'Use KBZPay Scan to pay me': 'Use KBZPay Scan to pay me',
+  'Home': 'Home', 'Add': 'Add', 'Import': 'Import',
+  'Terms and Conditions': 'Terms and Conditions', 'Cookie Policy': 'Cookie Policy',
+  "What's New": "What's New", "What's New in": "What's New in", 'Got it': 'Got it',
+  'Patch Notes': 'Patch Notes', 'Every version of NES Finance, newest first.': 'Every version of NES Finance, newest first.',
+  'Before you use NES Finance, please read and agree to the terms.': 'Before you use NES Finance, please read and agree to the terms.',
+  'The app runs fully on your device.': 'The app runs fully on your device.',
+  'Your records stay on this device, nothing is sent to a server.': 'Your records stay on this device, nothing is sent to a server.',
+  'You are responsible for the amounts and files you enter or import.': 'You are responsible for the amounts and files you enter or import.',
+  'The app is provided as is with no warranty.': 'The app is provided as is with no warranty.',
+  'Read the full Terms and Conditions': 'Read the full Terms and Conditions',
+  'I agree': 'I agree', 'I do not agree': 'I do not agree',
+  'Terms needed to use the app': 'Terms needed to use the app',
+  'NES Finance needs the terms agreed to be used. You can review the terms and agree when you are ready.': 'NES Finance needs the terms agreed to be used. You can review the terms and agree when you are ready.',
+  'Review terms': 'Review terms',
+  'NES Finance runs fully in your browser. Your records stay on your device.': 'NES Finance runs fully in your browser. Your records stay on your device.',
+  'Developed by HEZ Lab': 'Developed by HEZ Lab', 'Support': 'Support',
+  'Support us at NES Digital Hub': 'Support us at NES Digital Hub',
+  'Under maintenance': 'Under maintenance',
+  "We're updating NES Finance. We'll be back soon.": "We're updating NES Finance. We'll be back soon.",
+  'Back in about': 'Back in about', 'Almost done, checking...': 'Almost done, checking...',
+  'Edit transaction': 'Edit transaction', 'No transactions yet.': 'No transactions yet.',
+  'Log your first expense and it will show up here.': 'Log your first expense and it will show up here.',
+  'No transactions match these filters.': 'No transactions match these filters.',
+  'No spending this month yet.': 'No spending this month yet.',
+  'Set a budget': 'Set a budget', 'left': 'left', 'over budget': 'over budget',
+  'of': 'of', 'No budget set': 'No budget set', 'entries': 'entries',
+  'new': 'new', 'duplicates skipped': 'duplicates skipped',
+  'Duplicate': 'Duplicate', 'Ready': 'Ready',
+  'Could not read any rows from this file. Check it is an Excel or CSV file with a header row, or add transactions by hand.': 'Could not read any rows from this file. Check it is an Excel or CSV file with a header row, or add transactions by hand.',
+  'Could not read any transactions from this PDF. Check the file is a KBZPay statement, or add transactions by hand.': 'Could not read any transactions from this PDF. Check the file is a KBZPay statement, or add transactions by hand.',
+  'This file type is not supported. Use an Excel, CSV, or PDF file.': 'This file type is not supported. Use an Excel, CSV, or PDF file.',
+  'Please enter an amount greater than 0.': 'Please enter an amount greater than 0.',
+  'Please pick a category.': 'Please pick a category.',
+  'Please pick a date.': 'Please pick a date.',
+  'Expense saved.': 'Expense saved.', 'Income saved.': 'Income saved.',
+  'Transaction updated.': 'Transaction updated.', 'Transaction deleted.': 'Transaction deleted.',
+  'Budget saved.': 'Budget saved.', 'Imported.': 'Imported.',
+  'Nothing new to import.': 'Nothing new to import.',
+  'Exported.': 'Exported.', 'No transactions to export.': 'No transactions to export.',
+  'All data cleared.': 'All data cleared.',
+  'Are you sure you want to delete all data? This cannot be undone.': 'Are you sure you want to delete all data? This cannot be undone.',
+  'Please write your question first.': 'Please write your question first.',
+  'Please choose a screenshot first.': 'Please choose a screenshot first.',
+  'Thank you, your coffee was saved.': 'Thank you, your coffee was saved.',
+  'All categories': 'All categories', 'All methods': 'All methods',
+  'Cash': 'Cash', 'KBZPay': 'KBZPay', 'AYA Pay': 'AYA Pay', 'WavePay': 'WavePay', 'Card': 'Card', 'Other': 'Other',
+  'Food': 'Food', 'Transport': 'Transport', 'Shopping': 'Shopping', 'Bills': 'Bills',
+  'Housing': 'Housing', 'Entertainment': 'Entertainment', 'Health': 'Health', 'Education': 'Education',
+  'Travel': 'Travel', 'Family': 'Family', 'Business': 'Business',
+  'this month': 'this month', 'last 7 days': 'last 7 days', 'today': 'today',
+  'No coffees yet.': 'No coffees yet.',
+  'Your first coffee will show up here.': 'Your first coffee will show up here.',
+  'All': 'All', 'Spent': 'Spent', 'vs last month': 'vs last month'
+};
+const I18N_MY = {
+  'Balance': 'လက်ကျန်ငွေ', 'Income this month': 'ဒီလ ဝင်ငွေ', 'Spent this month': 'ဒီလ သုံးငွေ',
+  'Spent this week': 'ဒီအပတ် သုံးငွေ', 'Spent today': 'ဒီနေ့ သုံးငွေ',
+  'Where the money went': 'ငွေ ဘယ်သွားလဲ', 'Recent transactions': 'လတ်တလော ငွေစာရင်းများ',
+  'See all': 'အားလုံး ကြည့်ရန်', 'Add expense': 'အသုံးစရိတ် ထည့်ရန်', 'Transactions': 'ငွေစာရင်းများ',
+  'Every expense and income, newest first. Search, filter, edit or delete any entry.': 'အသုံးစရိတ်နဲ့ ဝင်ငွေအားလုံး၊ အသစ်ဆုံး အရင်ပြ။ ရှာဖွေ၊ စစ်ထုတ်၊ ပြင်၊ ဖျက်နိုင်ပါတယ်။',
+  'Search description or note': 'အကြောင်းအရာ သို့မဟုတ် မှတ်စု ရှာပါ', 'Import file': 'ဖိုင် တင်သွင်းရန်',
+  'Track every kyat.': 'ကျပ်တိုင်းကို ခြေရာခံပါ။',
+  'Log an expense or income in MMK. Everything is saved only on this device.': 'ကျပ်နဲ့ အသုံးစရိတ် ဒါမှမဟုတ် ဝင်ငွေကို မှတ်ပါ။ အားလုံး ဒီစက်ပေါ်မှာပဲ သိမ်းထားပါတယ်။',
+  'Expense': 'အသုံးစရိတ်', 'Income': 'ဝင်ငွေ', 'Amount (MMK)': 'ပမာဏ (ကျပ်)', 'Category': 'အမျိုးအစား',
+  'Description': 'အကြောင်းအရာ', 'What was it for?': 'ဘာအတွက် သုံးခဲ့တာလဲ?', 'Date': 'ရက်စွဲ',
+  'Payment method': 'ငွေပေးချေမှု နည်းလမ်း', 'Note (optional)': 'မှတ်စု (မထည့်လည်းရ)',
+  'Anything to remember?': 'မှတ်ထားစရာ ရှိလား?', 'Save expense': 'အသုံးစရိတ် သိမ်းမယ်', 'Save income': 'ဝင်ငွေ သိမ်းမယ်',
+  'Cancel': 'မလုပ်တော့ဘူး', 'Delete': 'ဖျက်မယ်',
+  'Upload an Excel or CSV file, or a KBZPay statement. Review every row before anything is saved.': 'Excel ဒါမှမဟုတ် CSV ဖိုင်၊ ဒါမှမဟုတ် KBZPay စာရင်းကို တင်ပါ။ မသိမ်းခင် အတန်းတိုင်းကို စစ်ဆေးနိုင်ပါတယ်။',
+  'Excel / CSV': 'Excel / CSV', 'KBZPay': 'KBZPay',
+  'Excel (.xlsx) or CSV files with columns for date, description, amount and category.': 'ရက်စွဲ၊ အကြောင်းအရာ၊ ပမာဏနဲ့ အမျိုးအစား ကော်လံပါတဲ့ Excel (.xlsx) ဒါမှမဟုတ် CSV ဖိုင်များ။',
+  'KBZPay statements: Excel, CSV, or the PDF statement from the KBZPay app. Debits become expenses, credits become income.': 'KBZPay စာရင်း - Excel၊ CSV ဒါမှမဟုတ် KBZPay အက်ပ်က PDF စာရင်း။ ငွေထွက်က အသုံးစရိတ်၊ ငွေဝင်က ဝင်ငွေ ဖြစ်ပါတယ်။',
+  'Drop your file here': 'ဖိုင်ကို ဒီမှာ ချပါ',
+  'Or choose a file from your device. Nothing leaves this device, the file is read in your browser only.': 'ဒါမှမဟုတ် စက်ထဲက ဖိုင်တစ်ခု ရွေးပါ။ ဘာမှအပြင်မထွက်ပါဘူး၊ ဖိုင်ကို ဒီ browser ထဲမှာပဲ ဖတ်ပါတယ်။',
+  'Choose a file': 'ဖိုင် ရွေးပါ', 'Match the columns': 'ကော်လံများ ချိန်ညှိပါ',
+  'Type': 'အမျိုးအစား', 'Status': 'အခြေအနေ', 'Import these transactions': 'ဒီငွေစာရင်းတွေ တင်သွင်းမယ်',
+  'Budget': 'ဘတ်ဂျက်',
+  'Set a monthly budget and a limit per category. The bar turns amber at 80% and red when you go over.': 'လစဉ် ဘတ်ဂျက်နဲ့ အမျိုးအစားတစ်ခုချင်းစီရဲ့ ကန့်သတ်ချက် သတ်မှတ်ပါ။ ၈၀% ရောက်ရင် လိမ္မော်ရောင်၊ ကျော်ရင် အနီရောင် ဖြစ်ပါတယ်။',
+  'Monthly budget (MMK)': 'လစဉ် ဘတ်ဂျက် (ကျပ်)', 'Leave it empty for no monthly limit.': 'ကန့်သတ်ချက် မထားချင်ရင် ဗလာထားပါ။',
+  'Save budget': 'ဘတ်ဂျက် သိမ်းမယ်', 'Category budgets': 'အမျိုးအစား ဘတ်ဂျက်များ',
+  'Limits are for this month. Leave a category empty for no limit.': 'ကန့်သတ်ချက်တွေက ဒီလအတွက်ပါ။ မထားချင်တဲ့ အမျိုးအစားကို ဗလာထားပါ။',
+  'Settings': 'ဆက်တင်',
+  'Export your data, manage your budget, and clear everything if you ever need to start over.': 'ဒေတာတွေ ထုတ်ယူပါ၊ ဘတ်ဂျက် စီမံပါ၊ အစက ပြန်စချင်ရင် အားလုံး ရှင်းနိုင်ပါတယ်။',
+  'Export as Excel': 'Excel အဖြစ် ထုတ်ယူမယ်', 'Download all transactions as an .xlsx file.': 'ငွေစာရင်းအားလုံးကို .xlsx ဖိုင်အဖြစ် ဒေါင်းလုဒ်လုပ်ပါ။',
+  'Download .xlsx': '.xlsx ဒေါင်းလုဒ်', 'Export as CSV': 'CSV အဖြစ် ထုတ်ယူမယ်',
+  'Download all transactions as a .csv file.': 'ငွေစာရင်းအားလုံးကို .csv ဖိုင်အဖြစ် ဒေါင်းလုဒ်လုပ်ပါ။',
+  'Download .csv': '.csv ဒေါင်းလုဒ်', 'Monthly budget': 'လစဉ် ဘတ်ဂျက်', 'Set budget': 'ဘတ်ဂျက် သတ်မှတ်မယ်',
+  'Your data stays on this device': 'သင့်ဒေတာက ဒီစက်ပေါ်မှာပဲ ရှိပါတယ်',
+  'Transactions are saved in this browser only. Nothing is sent to a server, and there is no account.': 'ငွေစာရင်းတွေကို ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။ ဆာဗာကို ဘာမှမပို့ပါဘူး၊ အကောင့်လည်း မရှိပါဘူး။',
+  'Clear all data': 'ဒေတာ အားလုံး ရှင်းမယ်',
+  'Delete every transaction, budget and coffee record from this device. This cannot be undone.': 'ဒီစက်ပေါ်က ငွေစာရင်း၊ ဘတ်ဂျက်နဲ့ ကော်ဖီမှတ်တမ်းအားလုံးကို ဖျက်ပါမယ်။ ပြန်ပြင်လို့ မရပါဘူး။',
+  'Clear data': 'ဒေတာ ရှင်းမယ်', 'About': 'အကြောင်း',
+  'Contact us': 'ဆက်သွယ်ရန်', 'Ask us anything, we will get back to you.': 'ဘာမဆို မေးနိုင်ပါတယ်၊ ပြန်ဖြေပေးပါမယ်။',
+  'Your name (optional)': 'သင့်နာမည် (မထည့်လည်းရ)', 'Your question': 'သင့်မေးခွန်း',
+  'Write your question here': 'မေးခွန်းကို ဒီမှာ ရေးပါ', 'Send': 'ပို့မယ်',
+  'Message us on Telegram': 'Telegram မှာ စာပို့ပါ', 'Email us': 'အီးမေးလ် ပို့ပါ',
+  'Your question opens in Telegram. Nothing is sent from this app.': 'သင့်မေးခွန်းက Telegram မှာ ပွင့်ပါတယ်။ ဒီအက်ပ်က ဘာမှမပို့ပါဘူး။',
+  'Email': 'အီးမေးလ်',
+  'Buy the creator a cup of coffee': 'ဖန်တီးသူကို ကော်ဖီတစ်ခွက် ဝယ်ပေးပါ',
+  'Help keep NES Finance free with a cup of coffee.': 'ကော်ဖီတစ်ခွက်နဲ့ NES Finance ကို အခမဲ့ ဆက်ထားနိုင်အောင် ကူညီပါ။',
+  'Buy a coffee': 'ကော်ဖီ ဝယ်ပေးမယ်', 'Your coffee': 'သင့်ကော်ဖီ',
+  'Coffee amount (MMK, optional)': 'ကော်ဖီဈေးနှုန်း (ကျပ်၊ မထည့်လည်းရ)', 'Payment screenshot': 'ငွေပေးချေမှု screenshot',
+  'Choose a screenshot': 'Screenshot ရွေးပါ', 'No file chosen': 'ဖိုင်မရွေးရသေးပါ', 'Buy the coffee': 'ကော်ဖီ ဝယ်မယ်',
+  'Nothing is sent to a server. Your coffees are saved only on this device.': 'ဆာဗာကို ဘာမှမပို့ပါဘူး။ သင့်ကော်ဖီတွေကို ဒီစက်ပေါ်မှာပဲ သိမ်းထားပါတယ်။',
+  'Brewing your cup of coffee...': 'ကော်ဖီတစ်ခွက် ဖျော်နေပါတယ်...', 'Thanks for the coffee': 'ကော်ဖီအတွက် ကျေးဇူးတင်ပါတယ်',
+  'Coffee saved.': 'ကော်ဖီ သိမ်းပြီးပါပြီ။', 'Send the screenshot on Telegram': 'Screenshot ကို Telegram မှာ ပို့ပါ',
+  'Buy another coffee': 'နောက်တစ်ခွက် ဝယ်မယ်', 'Your coffees': 'သင့်ကော်ဖီများ',
+  'Use KBZPay Scan to pay me': 'KBZPay Scan နဲ့ ပေးချေပါ',
+  'Home': 'ပင်မ', 'Add': 'ထည့်ရန်', 'Import': 'တင်သွင်းရန်',
+  'Terms and Conditions': 'စည်းမျဉ်းများနှင့် အခြေအနေများ', 'Cookie Policy': 'Cookie မူဝါဒ',
+  "What's New": 'အသစ်ပါဝင်မှုများ', "What's New in": 'အသစ်ပါဝင်မှုများ', 'Got it': 'ရပါပြီ',
+  'Patch Notes': 'ဗားရှင်းမှတ်တမ်းများ', 'Every version of NES Finance, newest first.': 'NES Finance ရဲ့ ဗားရှင်းတိုင်း၊ အသစ်ဆုံးက အရင်ဆုံး။',
+  'Before you use NES Finance, please read and agree to the terms.': 'NES Finance ကို မသုံးခင် စည်းမျဉ်းများကို ဖတ်ပြီး သဘောတူပေးပါ။',
+  'The app runs fully on your device.': 'အက်ပ်က သင့်စက်ပေါ်မှာ အပြည့်အဝ အလုပ်လုပ်ပါတယ်။',
+  'Your records stay on this device, nothing is sent to a server.': 'သင့်မှတ်တမ်းတွေက ဒီစက်ပေါ်မှာပဲ ရှိပါတယ်၊ ဆာဗာကို ဘာမှမပို့ပါဘူး။',
+  'You are responsible for the amounts and files you enter or import.': 'ထည့်သွင်းတဲ့ ပမာဏနဲ့ ဖိုင်တွေအတွက် သင်တာဝန်ယူရပါတယ်။',
+  'The app is provided as is with no warranty.': 'အက်ပ်ကို ရှိတဲ့အတိုင်း ပေးထားပါတယ်၊ အာမခံ မရှိပါဘူး။',
+  'Read the full Terms and Conditions': 'စည်းမျဉ်းအပြည့်အစုံ ဖတ်ရန်',
+  'I agree': 'သဘောတူပါတယ်', 'I do not agree': 'သဘောမတူပါ',
+  'Terms needed to use the app': 'အက်ပ်သုံးဖို့ စည်းမျဉ်းများ လိုအပ်ပါတယ်',
+  'NES Finance needs the terms agreed to be used. You can review the terms and agree when you are ready.': 'NES Finance သုံးဖို့ စည်းမျဉ်းတွေကို သဘောတူဖို့ လိုပါတယ်။ စည်းမျဉ်းတွေကို ပြန်ဖတ်ပြီး အဆင်သင့်ဖြစ်ရင် သဘောတူနိုင်ပါတယ်။',
+  'Review terms': 'စည်းမျဉ်းများ ပြန်ဖတ်ရန်',
+  'NES Finance runs fully in your browser. Your records stay on your device.': 'NES Finance က သင့် browser ထဲမှာ အပြည့်အဝ အလုပ်လုပ်ပါတယ်။ သင့်မှတ်တမ်းတွေက ဒီစက်ပေါ်မှာပဲ ရှိပါတယ်။',
+  'Developed by HEZ Lab': 'HEZ Lab မှ ဖန်တီးထားသည်', 'Support': 'အကူအညီ',
+  'Support us at NES Digital Hub': 'NES Digital Hub မှာ အားပေးပါ',
+  'Under maintenance': 'ပြုပြင်ထိန်းသိမ်းနေပါသည်',
+  "We're updating NES Finance. We'll be back soon.": 'NES Finance ကို အပ်ဒိတ်လုပ်နေပါသည်။ မကြာမီ ပြန်လာပါမည်။',
+  'Back in about': 'ပြန်လာရန် ခန့်မှန်းခြေ', 'Almost done, checking...': 'ပြီးခါနီးပါပြီ၊ စစ်ဆေးနေပါသည်...',
+  'Edit transaction': 'ငွေစာရင်း ပြင်မယ်', 'No transactions yet.': 'ငွေစာရင်း မရှိသေးပါဘူး။',
+  'Log your first expense and it will show up here.': 'ပထမဆုံး အသုံးစရိတ်ကို မှတ်လိုက်ပါ၊ ဒီမှာ ပေါ်လာပါမယ်။',
+  'No transactions match these filters.': 'ဒီစစ်ထုတ်မှုနဲ့ ကိုက်ညီတဲ့ ငွေစာရင်း မရှိပါဘူး။',
+  'No spending this month yet.': 'ဒီလ ဘာမှ မသုံးရသေးပါဘူး။',
+  'Set a budget': 'ဘတ်ဂျက် သတ်မှတ်ပါ', 'left': 'ကျန်သေးတယ်', 'over budget': 'ဘတ်ဂျက် ကျော်သွားပြီ',
+  'of': 'စုစုပေါင်း', 'No budget set': 'ဘတ်ဂျက် မသတ်မှတ်ရသေးပါ', 'entries': 'ခု',
+  'new': 'အသစ်', 'duplicates skipped': 'ထပ်နေတာ ကျော်သွားတယ်',
+  'Duplicate': 'ထပ်နေတယ်', 'Ready': 'အဆင်သင့်ပါ',
+  'Could not read any rows from this file. Check it is an Excel or CSV file with a header row, or add transactions by hand.': 'ဒီဖိုင်က အတန်းတစ်ခုမှ ဖတ်လို့မရပါဘူး။ Excel ဒါမှမဟုတ် CSV ဖိုင် ဟုတ်မဟုတ်၊ ခေါင်းစဉ်တန်း ပါလား စစ်ပါ၊ ဒါမှမဟုတ် ကိုယ်တိုင် ထည့်ပါ။',
+  'Could not read any transactions from this PDF. Check the file is a KBZPay statement, or add transactions by hand.': 'ဒီ PDF က ငွေစာရင်းတစ်ခုမှ ဖတ်လို့မရပါဘူး။ KBZPay စာရင်း ဟုတ်မဟုတ် စစ်ပါ၊ ဒါမှမဟုတ် ကိုယ်တိုင် ထည့်ပါ။',
+  'This file type is not supported. Use an Excel, CSV, or PDF file.': 'ဒီဖိုင်အမျိုးအစား မရပါဘူး။ Excel၊ CSV ဒါမှမဟုတ် PDF ဖိုင် သုံးပါ။',
+  'Please enter an amount greater than 0.': '၀ ထက် ကြီးတဲ့ ပမာဏ ထည့်ပေးပါ။',
+  'Please pick a category.': 'အမျိုးအစား ရွေးပေးပါ။',
+  'Please pick a date.': 'ရက်စွဲ ရွေးပေးပါ။',
+  'Expense saved.': 'အသုံးစရိတ် သိမ်းပြီးပါပြီ။', 'Income saved.': 'ဝင်ငွေ သိမ်းပြီးပါပြီ။',
+  'Transaction updated.': 'ငွေစာရင်း ပြင်ပြီးပါပြီ။', 'Transaction deleted.': 'ငွေစာရင်း ဖျက်ပြီးပါပြီ။',
+  'Budget saved.': 'ဘတ်ဂျက် သိမ်းပြီးပါပြီ။', 'Imported.': 'တင်သွင်းပြီးပါပြီ။',
+  'Nothing new to import.': 'တင်သွင်းစရာ အသစ် မရှိပါဘူး။',
+  'Exported.': 'ထုတ်ယူပြီးပါပြီ။', 'No transactions to export.': 'ထုတ်ယူစရာ ငွေစာရင်း မရှိပါဘူး။',
+  'All data cleared.': 'ဒေတာ အားလုံး ရှင်းပြီးပါပြီ။',
+  'Are you sure you want to delete all data? This cannot be undone.': 'ဒေတာ အားလုံး ဖျက်မှာ သေချာလား? ပြန်ပြင်လို့ မရပါဘူး။',
+  'Please write your question first.': 'မေးခွန်းကို အရင် ရေးပေးပါ။',
+  'Please choose a screenshot first.': 'Screenshot ကို အရင် ရွေးပေးပါ။',
+  'Thank you, your coffee was saved.': 'ကျေးဇူးတင်ပါတယ်၊ ကော်ဖီ သိမ်းပြီးပါပြီ။',
+  'All categories': 'အမျိုးအစား အားလုံး', 'All methods': 'နည်းလမ်း အားလုံး',
+  'Cash': 'ငွေသား', 'KBZPay': 'KBZPay', 'AYA Pay': 'AYA Pay', 'WavePay': 'WavePay', 'Card': 'ကတ်', 'Other': 'အခြား',
+  'Food': 'အစားအသောက်', 'Transport': 'သွားလာရေး', 'Shopping': 'ဈေးဝယ်ခြင်း', 'Bills': 'ဘေလ်များ',
+  'Housing': 'နေအိမ်', 'Entertainment': 'အပန်းဖြေခြင်း', 'Health': 'ကျန်းမာရေး', 'Education': 'ပညာရေး',
+  'Travel': 'ခရီးသွားခြင်း', 'Family': 'မိသားစု', 'Business': 'လုပ်ငန်း',
+  'this month': 'ဒီလ', 'last 7 days': 'နောက် ၇ ရက်', 'today': 'ဒီနေ့',
+  'No coffees yet.': 'ကော်ဖီ မရှိသေးပါဘူး။',
+  'Your first coffee will show up here.': 'ပထမဆုံး ကော်ဖီက ဒီမှာ ပေါ်လာပါမယ်။',
+  'All': 'အားလုံး', 'Spent': 'သုံးငွေ', 'vs last month': 'ပြီးခဲ့တဲ့လနဲ့ ယှဉ်ရင်'
+};
+function t(key) {
+  const dict = settings.lang === 'my' ? I18N_MY : I18N_EN;
+  return dict[key] != null ? dict[key] : key;
+}
+function applyLang(lang, forMaintenanceOnly) {
+  settings.lang = lang === 'my' ? 'my' : 'en';
+  document.documentElement.lang = settings.lang;
+  $$('#langSeg button').forEach(b => b.classList.toggle('on', b.getAttribute('data-lang') === settings.lang));
+  if (!forMaintenanceOnly) {
+    $$('[data-i18n]').forEach(el => {
+      if (el.closest('[data-no-i18n]')) return;
+      const key = el.getAttribute('data-i18n');
+      el.textContent = t(key);
+    });
+    $$('[data-i18n-ph]').forEach(el => {
+      if (el.closest('[data-no-i18n]')) return;
+      el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph')));
+    });
+  }
+  const mTimer = $('#maintenanceTimer');
+  if (mTimer && MAINTENANCE) { /* timer text refreshes on next tick */ }
+  saveSettingsNow();
+}
+function applyTheme() {
+  document.documentElement.classList.toggle('dark', settings.theme === 'dark');
+  const moon = $('#themeIconMoon'), sun = $('#themeIconSun');
+  if (moon) moon.classList.toggle('hidden', settings.theme === 'dark');
+  if (sun) sun.classList.toggle('hidden', settings.theme !== 'dark');
+  saveSettingsNow();
+}
+
+/* ---------------- Toast ---------------- */
+function toast(msg) {
+  const wrap = $('#toastWrap');
+  if (!wrap) return;
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => { el.remove(); }, 3200);
+}
+
+/* ---------------- Router ---------------- */
+const ROUTES = ['home', 'transactions', 'add', 'import', 'budget', 'settings', 'terms', 'cookies', 'contact', 'coffee', 'patchnotes'];
+let currentRoute = 'home';
+function route() {
+  const hash = (location.hash || '#home').replace(/^#/, '');
+  const name = ROUTES.indexOf(hash) >= 0 ? hash : 'home';
+  currentRoute = name;
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  $$('[data-nav]').forEach(a => a.classList.toggle('on', a.getAttribute('data-nav') === name));
+  window.scrollTo(0, 0);
+  if (name === 'add') Add.onShow();
+  if (name === 'transactions') Transactions.render();
+  if (name === 'budget') Budget.render();
+  if (name === 'settings') Settings.render();
+  if (name === 'coffee') Coffee.renderList();
+  if (name === 'patchnotes') renderPatchNotes();
+}
+
+/* ---------------- Loading screen ---------------- */
+function setBootProgress(p) {
+  const f = $('#bootBarFill');
+  if (f) f.style.width = Math.min(100, Math.max(0, p)) + '%';
+}
+function hideBootLoader() {
+  const el = $('#bootLoader');
+  if (el) el.classList.add('boot-done');
+}
+function finishBoot() {
+  setBootProgress(100);
+  setTimeout(hideBootLoader, 350);
+}
+
+/* ---------------- Terms gate ---------------- */
+function showTermsGate() {
+  const g = $('#termsGate');
+  if (g) { g.classList.remove('hidden'); }
+}
+function hideTermsGate() {
+  const g = $('#termsGate');
+  if (g) { g.classList.add('hidden'); }
+}
+function updateTermsGate() {
+  if (settings.termsAccepted && settings.termsVersion === TERMS_VERSION) return false;
+  showTermsGate();
+  return true;
+}
+function setTermsReading(on) {
+  const g = $('#termsGate');
+  if (!g) return;
+  if (on) g.classList.add('hidden');
+  else if (!settings.termsAccepted) g.classList.remove('hidden');
+}
+
+/* ---------------- What's New ---------------- */
+function openWhatsNew(versions) {
+  const m = $('#whatsNewModal');
+  if (!m) return;
+  const vers = versions && versions.length ? versions : [APP_VERSION];
+  const ver = vers[vers.length - 1];
+  $('#wnTitleVer').textContent = 'v' + ver;
+  $('#wnBody').innerHTML = vers.map(v =>
+    '<p class="wn-ver">v' + esc(v) + '</p><ul>' +
+    (WHATS_NEW[v] || []).map(b => '<li>' + esc(b) + '</li>').join('') + '</ul>'
+  ).join('');
+  m.classList.remove('hidden');
+}
+function closeWhatsNew() {
+  const m = $('#whatsNewModal');
+  if (m) m.classList.add('hidden');
+  settings.lastSeenVersion = APP_VERSION;
+  saveSettingsNow();
+}
+/* ---------------- Patch Notes ---------------- */
+function renderPatchNotes() {
+  const el = $('#patchNotesList');
+  if (!el) return;
+  const vers = Object.keys(WHATS_NEW).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+  el.innerHTML = vers.map(v =>
+    '<div class="card" style="margin-bottom: 12px;"><h3>v' + esc(v) + ' <span class="note">' + esc(PATCH_DATES[v] || '') + '</span></h3><ul style="margin-top: 8px;">' +
+    (WHATS_NEW[v] || []).map(b => '<li>' + esc(b) + '</li>').join('') + '</ul></div>'
+  ).join('');
+}
+function maybeShowWhatsNew() {
+  if (settings.lastSeenVersion !== APP_VERSION && WHATS_NEW[APP_VERSION]) {
+    openWhatsNew([APP_VERSION]);
+  }
+}
+function renderVersion() {
+  const v = 'NES Finance v' + APP_VERSION;
+  const f = $('#footerVersion');
+  if (f) f.textContent = v;
+  const s = $('#settingsVersion');
+  if (s) s.textContent = v;
+}
+
+/* ---------------- Maintenance timer ---------------- */
+function startMaintenanceTimer() {
+  const el = $('#maintenanceTimer');
+  if (!el) return;
+  let left = 600, iv = null;
+  const tick = () => {
+    if (left <= 0) {
+      el.textContent = t('Almost done, checking...');
+      el.classList.add('checking');
+      clearInterval(iv);
+      setTimeout(() => location.reload(), 3000);
+      return;
+    }
+    const m = Math.floor(left / 60), s = left % 60;
+    el.textContent = t('Back in about') + ' ' + m + ':' + String(s).padStart(2, '0');
+    left--;
+  };
+  tick();
+  iv = setInterval(tick, 1000);
+}
+
+return {
+  $, $$, esc, uid, fmtKs, parseAmount, todayISO, monthKey, monthName, fmtDate, daysAgoISO,
+  settings, saveSettingsNow, t, applyLang, applyTheme, toast, route, currentRoute: () => currentRoute,
+  setBootProgress, hideBootLoader, finishBoot,
+  showTermsGate, hideTermsGate, updateTermsGate, setTermsReading,
+  openWhatsNew, closeWhatsNew, maybeShowWhatsNew, renderVersion,
+  startMaintenanceTimer, APP_VERSION, TERMS_VERSION, MAINTENANCE, WHATS_NEW,
+  ROUTES
+};
+})();
+
+/* ---------------- Icons: one matching SVG set, stroke 2, round caps ---------------- */
+const Icons = (() => {
+  const svg = (inner, size) => '<svg viewBox="0 0 24 24" width="' + (size || 20) + '" height="' + (size || 20) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
+  const CAT = {
+    food: '<path d="M4 19h16"/><path d="M6 19c0-4 2-6 2-9V6a2 2 0 0 1 4 0v4c0 3 2 5 2 9"/><path d="M18 9a3 3 0 0 0-3-3"/>',
+    transport: '<path d="M3 16V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9"/><path d="M3 16h18"/><path d="M5 16v3M19 16v3"/><circle cx="7.5" cy="18.5" r="1.6"/><circle cx="16.5" cy="18.5" r="1.6"/><path d="M9 9h6"/>',
+    shopping: '<path d="M6 7h12l1.5 13.5a1 1 0 0 1-1 1.1H5.5a1 1 0 0 1-1-1.1z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>',
+    bills: '<path d="M6 2h9l5 5v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/>',
+    housing: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+    entertainment: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 10h5M3 14h5"/>',
+    health: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/><path d="M12 7v6M9 10h6"/>',
+    education: '<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 10v6"/>',
+    travel: '<path d="M17.8 19.2L16 11l3.5-3.5a2.1 2.1 0 0 0-3-3L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5 0 1 .5 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.1c.3.5.8.7 1.3.5l.5-.3c.4-.2.6-.6.5-1.1z"/>',
+    family: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.5-3.2 2.7-5 5.5-5s5 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.6c2.6.3 4.4 1.9 4.9 4.4"/>',
+    business: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h2M15 7h2M9 11h2M15 11h2M9 15h2M15 15h2"/><path d="M10 21v-3h4v3"/>',
+    other: '<circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/>'
+  };
+  function catIcon(cat, size) { return svg(CAT[cat] || CAT.other, size); }
+  const pencil = '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>';
+  const trash = '<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>';
+  const coffee = '<path d="M4 9h13v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M17 10h1a3.5 3.5 0 0 1 0 7h-1"/><path d="M8 2.5c0 1.2 1.2 1.2 1.2 2.4"/><path d="M12.5 2.5c0 1.2 1.2 1.2 1.2 2.4"/>';
+  return { catIcon, icon: svg, pencil: () => svg(pencil, 17), trash: () => svg(trash, 17), coffee: (s) => svg(coffee, s || 22) };
+})();
+
+/* ---------------- Store: IndexedDB with localStorage fallback ---------------- */
+const Store = (() => {
+  const DB_NAME = 'nes-finance-db';
+  const LS_TX = 'nes_finance_tx';
+  const LS_COFFEE = 'nes_finance_coffees';
+  let db = null, useLS = false, ready = false;
+  let readyResolve;
+  const readyPromise = new Promise(r => { readyResolve = r; });
+  function lsGet(key) {
+    try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { return []; }
+  }
+  function lsSet(key, arr) {
+    try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) { /* ignore */ }
+  }
+  function init() {
+    if (!('indexedDB' in window)) { useLS = true; ready = true; readyResolve(); return readyPromise; }
+    let opened = false;
+    const timer = setTimeout(() => {
+      if (!opened) { useLS = true; ready = true; readyResolve(); }
+    }, 1500);
+    let req;
+    try { req = indexedDB.open(DB_NAME, 1); } catch (e) { clearTimeout(timer); useLS = true; ready = true; readyResolve(); return readyPromise; }
+    req.onupgradeneeded = () => {
+      const d = req.result;
+      if (!d.objectStoreNames.contains('transactions')) d.createObjectStore('transactions', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('coffees')) d.createObjectStore('coffees', { keyPath: 'id' });
+    };
+    req.onsuccess = () => { opened = true; clearTimeout(timer); db = req.result; ready = true; readyResolve(); };
+    req.onerror = () => { opened = true; clearTimeout(timer); useLS = true; ready = true; readyResolve(); };
+    return readyPromise;
+  }
+  function idbOp(storeName, mode, fn) {
+    return new Promise((resolve, reject) => {
+      let tx;
+      try { tx = db.transaction(storeName, mode); } catch (e) { reject(e); return; }
+      const st = tx.objectStore(storeName);
+      let req;
+      try { req = fn(st); } catch (e) { reject(e); return; }
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function getAll(storeName) {
+    await readyPromise;
+    if (useLS) return storeName === 'transactions' ? lsGet(LS_TX) : lsGet(LS_COFFEE);
+    try { return (await idbOp(storeName, 'readonly', st => st.getAll())) || []; }
+    catch (e) { return storeName === 'transactions' ? lsGet(LS_TX) : lsGet(LS_COFFEE); }
+  }
+  async function put(storeName, item) {
+    await readyPromise;
+    if (useLS) {
+      const arr = storeName === 'transactions' ? lsGet(LS_TX) : lsGet(LS_COFFEE);
+      const i = arr.findIndex(x => x.id === item.id);
+      if (i >= 0) arr[i] = item; else arr.push(item);
+      lsSet(storeName === 'transactions' ? LS_TX : LS_COFFEE, arr);
+      return;
+    }
+    try { await idbOp(storeName, 'readwrite', st => st.put(item)); }
+    catch (e) {
+      const arr = storeName === 'transactions' ? lsGet(LS_TX) : lsGet(LS_COFFEE);
+      const i = arr.findIndex(x => x.id === item.id);
+      if (i >= 0) arr[i] = item; else arr.push(item);
+      lsSet(storeName === 'transactions' ? LS_TX : LS_COFFEE, arr);
+    }
+  }
+  async function remove(storeName, id) {
+    await readyPromise;
+    if (useLS) {
+      const key = storeName === 'transactions' ? LS_TX : LS_COFFEE;
+      lsSet(key, lsGet(key).filter(x => x.id !== id));
+      return;
+    }
+    try { await idbOp(storeName, 'readwrite', st => st.delete(id)); }
+    catch (e) {
+      const key = storeName === 'transactions' ? LS_TX : LS_COFFEE;
+      lsSet(key, lsGet(key).filter(x => x.id !== id));
+    }
+  }
+  async function clearAll() {
+    await readyPromise;
+    if (useLS) { lsSet(LS_TX, []); lsSet(LS_COFFEE, []); return; }
+    try { await idbOp('transactions', 'readwrite', st => st.clear()); } catch (e) {}
+    try { await idbOp('coffees', 'readwrite', st => st.clear()); } catch (e) {}
+    lsSet(LS_TX, []); lsSet(LS_COFFEE, []);
+  }
+  return { init, ready: () => readyPromise, getAll, put, remove, clearAll, usingFallback: () => useLS };
+})();
+
+
+/* ---------------- Shared data: categories, methods ---------------- */
+const CATEGORIES = [
+  { key: 'food', label: 'Food', color: '#d97706' },
+  { key: 'transport', label: 'Transport', color: '#2563eb' },
+  { key: 'shopping', label: 'Shopping', color: '#db2777' },
+  { key: 'bills', label: 'Bills', color: '#dc2626' },
+  { key: 'housing', label: 'Housing', color: '#4f46e5' },
+  { key: 'entertainment', label: 'Entertainment', color: '#7c3aed' },
+  { key: 'health', label: 'Health', color: '#16a34a' },
+  { key: 'education', label: 'Education', color: '#0891b2' },
+  { key: 'travel', label: 'Travel', color: '#ea580c' },
+  { key: 'family', label: 'Family', color: '#a16207' },
+  { key: 'business', label: 'Business', color: '#475569' },
+  { key: 'other', label: 'Other', color: '#71717a' }
+];
+const METHODS = [
+  { key: 'cash', label: 'Cash' },
+  { key: 'kbzpay', label: 'KBZPay' },
+  { key: 'ayapay', label: 'AYA Pay' },
+  { key: 'wavepay', label: 'WavePay' },
+  { key: 'card', label: 'Card' },
+  { key: 'other', label: 'Other' }
+];
+function catLabel(key) {
+  const c = CATEGORIES.find(x => x.key === key);
+  return c ? Core.t(c.label) : Core.t('Other');
+}
+function methodLabel(key) {
+  const m = METHODS.find(x => x.key === key);
+  return m ? Core.t(m.label) : Core.t('Other');
+}
+function catColor(key) {
+  const c = CATEGORIES.find(x => x.key === key);
+  return c ? c.color : '#71717a';
+}
+function matchCategoryName(name) {
+  if (!name) return 'other';
+  const n = String(name).trim().toLowerCase();
+  for (const c of CATEGORIES) {
+    if (n === c.key || n === c.label.toLowerCase()) return c.key;
+  }
+  const map = {
+    'food': 'food', 'meal': 'food', 'restaurant': 'food', 'grocery': 'food', 'groceries': 'food',
+    'transport': 'transport', 'taxi': 'transport', 'bus': 'transport', 'ybs': 'transport', 'fuel': 'transport', 'grab': 'transport',
+    'shopping': 'shopping', 'shop': 'shopping', 'clothes': 'shopping', 'market': 'shopping',
+    'bill': 'bills', 'bills': 'bills', 'electric': 'bills', 'electricity': 'bills', 'water': 'bills', 'internet': 'bills', 'phone': 'bills',
+    'rent': 'housing', 'house': 'housing', 'housing': 'housing',
+    'movie': 'entertainment', 'game': 'entertainment', 'entertainment': 'entertainment', 'music': 'entertainment',
+    'health': 'health', 'hospital': 'health', 'clinic': 'health', 'medicine': 'health', 'pharmacy': 'health',
+    'school': 'education', 'education': 'education', 'course': 'education', 'tuition': 'education', 'book': 'education',
+    'travel': 'travel', 'trip': 'travel', 'hotel': 'travel', 'flight': 'travel',
+    'family': 'family', 'gift': 'family',
+    'business': 'business', 'office': 'business'
+  };
+  return map[n] || 'other';
+}
+
+/* ---------------- Dashboard ---------------- */
+const Dashboard = (() => {
+  const { $, esc, fmtKs, t, todayISO, monthKey, daysAgoISO } = Core;
+  let txs = [];
+  function setTxs(list) { txs = list; }
+  function monthTx(list) {
+    const mk = monthKey();
+    return list.filter(x => monthKey(x.date) === mk);
+  }
+  function sum(list, type) {
+    return list.filter(x => x.type === type).reduce((a, x) => a + (Number(x.amount) || 0), 0);
+  }
+  function render() {
+    const mk = monthKey();
+    const mtx = monthTx(txs);
+    const spentMonth = sum(mtx, 'expense');
+    const incomeMonth = sum(mtx, 'income');
+    const spentWeek = sum(txs.filter(x => x.type === 'expense' && x.date >= daysAgoISO(6)), 'expense');
+    const spentToday = sum(txs.filter(x => x.type === 'expense' && x.date === todayISO()), 'expense');
+    const balance = sum(txs, 'income') - sum(txs, 'expense');
+    const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+    setText('#heroBalance', fmtKs(balance));
+    setText('#heroIncome', fmtKs(incomeMonth));
+    setText('#heroSpent', fmtKs(spentMonth));
+    setText('#kpiMonth', fmtKs(spentMonth));
+    setText('#kpiWeek', fmtKs(spentWeek));
+    setText('#kpiToday', fmtKs(spentToday));
+    const lastMonthKey = (() => { const d = new Date(); d.setMonth(d.getMonth() - 1); return monthKey(d); })();
+    const spentLastMonth = sum(txs.filter(x => x.type === 'expense' && monthKey(x.date) === lastMonthKey), 'expense');
+    const sub = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+    sub('#kpiMonthSub', Core.monthName(mk) + (spentLastMonth ? ' · ' + t('vs last month') + ': ' + fmtKs(spentLastMonth) : ''));
+    sub('#kpiWeekSub', t('last 7 days'));
+    sub('#kpiTodaySub', t('today'));
+    renderBudgetCard(spentMonth);
+    renderBreakdown(mtx, spentMonth);
+    renderRecent();
+  }
+  function renderBudgetCard(spentMonth) {
+    const card = $('#budgetCard');
+    if (!card) return;
+    const budget = Number(Core.settings.monthBudget) || 0;
+    const mk = monthKey();
+    if (!budget) {
+      card.innerHTML =
+        '<div class="budget-top"><div><p style="font-weight:700;font-size:16px;">' + esc(t('Monthly budget')) + '</p>' +
+        '<p class="budget-note">' + esc(t('No budget set')) + ' · ' + esc(Core.monthName(mk)) + '</p></div>' +
+        '<a class="btn ghost small" href="#budget">' + esc(t('Set a budget')) + '</a></div>';
+      return;
+    }
+    const pct = Math.min(100, Math.round(spentMonth / budget * 100));
+    const over = spentMonth > budget;
+    const warn = !over && pct >= 80;
+    const cls = over ? 'over' : (warn ? 'warn' : '');
+    const note = over
+      ? esc(fmtKs(spentMonth - budget)) + ' ' + esc(t('over budget'))
+      : esc(fmtKs(budget - spentMonth)) + ' ' + esc(t('left'));
+    card.innerHTML =
+      '<div class="budget-top"><div><p style="font-weight:700;font-size:16px;">' + esc(t('Monthly budget')) + ' · ' + esc(Core.monthName(mk)) + '</p>' +
+      '<p class="budget-of">' + esc(t('Spent')) + ' <span class="budget-spent num">' + esc(fmtKs(spentMonth)) + '</span> ' + esc(t('of')) + ' ' + esc(fmtKs(budget)) + '</p></div>' +
+      '<span class="badge ' + (over ? 'red' : warn ? 'amber' : 'green') + '">' + pct + '%</span></div>' +
+      '<div class="budget-bar track ' + cls + '"><i style="width:' + pct + '%"></i></div>' +
+      '<p class="budget-note ' + cls + '">' + note + '</p>';
+  }
+  function renderBreakdown(mtx, spentMonth) {
+    const card = $('#breakdownCard');
+    if (!card) return;
+    const byCat = {};
+    mtx.filter(x => x.type === 'expense').forEach(x => { byCat[x.category] = (byCat[x.category] || 0) + (Number(x.amount) || 0); });
+    const rows = Object.keys(byCat).map(k => ({ cat: k, amt: byCat[k] })).sort((a, b) => b.amt - a.amt);
+    if (!rows.length) {
+      card.innerHTML = '<div class="empty" style="grid-column:1/-1;"><h3>' + esc(t('No spending this month yet.')) + '</h3><p>' + esc(t('Log your first expense and it will show up here.')) + '</p><a class="btn" href="#add">' + esc(t('Add expense')) + '</a></div>';
+      return;
+    }
+    const top = rows.slice(0, 6);
+    const restAmt = rows.slice(6).reduce((a, r) => a + r.amt, 0);
+    if (restAmt > 0) top.push({ cat: 'other', amt: restAmt, label: t('Other') });
+    const R = 62, C = 2 * Math.PI * R;
+    let off = 0;
+    const segs = top.map(r => {
+      const frac = spentMonth ? r.amt / spentMonth : 0;
+      const len = Math.max(0, frac * C - (frac > 0 ? 2 : 0));
+      const s = '<circle cx="80" cy="80" r="' + R + '" fill="none" stroke="' + catColor(r.cat) + '" stroke-width="22" stroke-dasharray="' + len.toFixed(1) + ' ' + (C - len).toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '" transform="rotate(-90 80 80)"/>';
+      off += frac * C;
+      return s;
+    }).join('');
+    const bars = top.map(r => {
+      const pct = spentMonth ? Math.round(r.amt / spentMonth * 100) : 0;
+      return '<div class="bar-row"><span class="bar-ico">' + Icons.catIcon(r.cat, 16) + '</span>' +
+        '<span class="bar-name">' + esc(r.label || catLabel(r.cat)) + '</span>' +
+        '<span class="bar-amt num">' + esc(fmtKs(r.amt)) + '</span>' +
+        '<span class="bar-track"><i style="width:' + pct + '%;background:' + catColor(r.cat) + '"></i></span>' +
+        '<span class="bar-pct num">' + pct + '%</span></div>';
+    }).join('');
+    card.innerHTML =
+      '<div class="donut-wrap"><svg viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="' + esc(t('Where the money went')) + '">' +
+      '<circle cx="80" cy="80" r="' + R + '" fill="none" stroke="var(--surface-3)" stroke-width="22"/>' + segs +
+      '<text class="donut-center" x="80" y="78">' + esc(fmtKs(spentMonth)) + '</text>' +
+      '<text class="donut-center-sub" x="80" y="98">' + esc(t('this month')) + '</text></svg></div>' +
+      '<div class="bar-list">' + bars + '</div>';
+  }
+  function txRow(x, showActions) {
+    const isOut = x.type === 'expense';
+    const sign = isOut ? '-' : '+';
+    return '<div class="row"><span class="tx-icon cat-' + esc(x.category) + '">' + Icons.catIcon(x.category) + '</span>' +
+      '<div class="row-main"><p class="row-title">' + esc(x.desc || catLabel(x.category)) + '</p>' +
+      '<p class="row-sub">' + esc(Core.fmtDate(x.date)) + ' · ' + esc(methodLabel(x.method)) + (x.note ? ' · ' + esc(x.note) : '') + '</p></div>' +
+      '<span class="row-value num ' + (isOut ? 'out' : 'in') + '">' + sign + esc(fmtKs(x.amount)) + '</span>' +
+      (showActions ? '<span class="tx-actions"><button class="mini-btn" type="button" data-edit="' + esc(x.id) + '" aria-label="Edit">' + Icons.pencil() + '</button>' +
+      '<button class="mini-btn" type="button" data-del="' + esc(x.id) + '" aria-label="Delete">' + Icons.trash() + '</button></span>' : '') +
+      '</div>';
+  }
+  function renderRecent() {
+    const el = $('#recentList');
+    if (!el) return;
+    const sorted = txs.slice().sort((a, b) => (b.date + (b.created || '')).localeCompare(a.date + (a.created || '')));
+    const top = sorted.slice(0, 5);
+    if (!top.length) {
+      el.innerHTML = '<div class="empty"><h3>' + esc(t('No transactions yet.')) + '</h3><p>' + esc(t('Log your first expense and it will show up here.')) + '</p><a class="btn" href="#add">' + esc(t('Add expense')) + '</a></div>';
+      return;
+    }
+    el.innerHTML = top.map(x => txRow(x, false)).join('');
+  }
+  return { setTxs, render, txRow, monthTx, sum };
+})();
+
+/* ---------------- Transactions ---------------- */
+const Transactions = (() => {
+  const { $, esc, fmtKs, t } = Core;
+  let txs = [];
+  function setTxs(list) { txs = list; }
+  function render() {
+    const list = $('#txList');
+    if (!list) return;
+    const q = ($('#txSearch').value || '').trim().toLowerCase();
+    const cat = $('#txCatFilter').value || '';
+    const method = $('#txMethodFilter').value || '';
+    const from = $('#txFrom').value || '';
+    const to = $('#txTo').value || '';
+    let filtered = txs.slice().sort((a, b) => (b.date + (b.created || '')).localeCompare(a.date + (a.created || '')));
+    if (q) filtered = filtered.filter(x => ((x.desc || '') + ' ' + (x.note || '')).toLowerCase().indexOf(q) >= 0);
+    if (cat) filtered = filtered.filter(x => x.category === cat);
+    if (method) filtered = filtered.filter(x => x.method === method);
+    if (from) filtered = filtered.filter(x => x.date >= from);
+    if (to) filtered = filtered.filter(x => x.date <= to);
+    const count = $('#txCount');
+    if (count) count.textContent = filtered.length + ' ' + t('entries');
+    if (!filtered.length) {
+      list.innerHTML = '<div class="empty"><h3>' + esc(txs.length ? t('No transactions match these filters.') : t('No transactions yet.')) + '</h3>' +
+        '<p>' + esc(t('Log your first expense and it will show up here.')) + '</p><a class="btn" href="#add">' + esc(t('Add expense')) + '</a></div>';
+      return;
+    }
+    list.innerHTML = filtered.map(x => Dashboard.txRow(x, true)).join('');
+  }
+  function rebuildFilters() {
+    const catSel = $('#txCatFilter');
+    const catVal = catSel.value;
+    catSel.innerHTML = '<option value="">' + esc(t('All categories')) + '</option>' + CATEGORIES.map(c => '<option value="' + c.key + '">' + esc(catLabel(c.key)) + '</option>').join('');
+    catSel.value = catVal;
+    const mSel = $('#txMethodFilter');
+    const mVal = mSel.value;
+    mSel.innerHTML = '<option value="">' + esc(t('All methods')) + '</option>' + METHODS.map(m => '<option value="' + m.key + '">' + esc(methodLabel(m.key)) + '</option>').join('');
+    mSel.value = mVal;
+  }
+  function init() {
+    rebuildFilters();
+    ['txSearch', 'txCatFilter', 'txMethodFilter', 'txFrom', 'txTo'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', render);
+    });
+    $('#txList').addEventListener('click', async e => {
+      const editBtn = e.target.closest('[data-edit]');
+      const delBtn = e.target.closest('[data-del]');
+      if (editBtn) { Add.openEdit(editBtn.getAttribute('data-edit')); return; }
+      if (delBtn) {
+        const id = delBtn.getAttribute('data-del');
+        await Store.remove('transactions', id);
+        await App.reload();
+        Core.toast(t('Transaction deleted.'));
+      }
+    });
+  }
+  return { setTxs, render, init, rebuildFilters };
+})();
+
+/* ---------------- Add ---------------- */
+const Add = (() => {
+  const { $, $$, esc, fmtKs, parseAmount, t, todayISO, uid } = Core;
+  let type = 'expense', category = '', editingId = null;
+  function renderCatGrid() {
+    const grid = $('#catGrid');
+    if (!grid) return;
+    grid.innerHTML = CATEGORIES.map(c =>
+      '<button type="button" class="cat-pick' + (category === c.key ? ' on' : '') + '" data-cat="' + c.key + '" role="radio" aria-checked="' + (category === c.key) + '">' +
+      Icons.catIcon(c.key) + '<span>' + esc(catLabel(c.key)) + '</span></button>'
+    ).join('');
+  }
+  function setType(v) {
+    type = v === 'income' ? 'income' : 'expense';
+    $$('#typeSeg button').forEach(b => b.classList.toggle('on', b.getAttribute('data-type') === type));
+    const save = $('#addSaveBtn');
+    if (save) save.textContent = t(editingId ? 'Save expense' : (type === 'income' ? 'Save income' : 'Save expense'));
+    if (editingId) save.textContent = t('Save expense');
+  }
+  function resetForm() {
+    editingId = null;
+    setType('expense');
+    category = '';
+    renderCatGrid();
+    $('#addAmount').value = '';
+    $('#addDesc').value = '';
+    $('#addDate').value = todayISO();
+    $('#addMethod').value = 'cash';
+    $('#addNote').value = '';
+    $('#addTitle').textContent = t('Add expense');
+    $('#addTitle').setAttribute('data-i18n', 'Add expense');
+    $('#addSaveBtn').textContent = t('Save expense');
+    $('#addDeleteBtn').classList.add('hidden');
+  }
+  function onShow() {
+    if (!editingId) resetForm();
+  }
+  async function openEdit(id) {
+    const list = await Store.getAll('transactions');
+    const x = list.find(v => v.id === id);
+    if (!x) return;
+    editingId = id;
+    setType(x.type);
+    category = x.category || 'other';
+    renderCatGrid();
+    $('#addAmount').value = String(x.amount);
+    $('#addDesc').value = x.desc || '';
+    $('#addDate').value = x.date || todayISO();
+    $('#addMethod').value = x.method || 'cash';
+    $('#addNote').value = x.note || '';
+    $('#addTitle').textContent = t('Edit transaction');
+    $('#addTitle').setAttribute('data-i18n', 'Edit transaction');
+    $('#addSaveBtn').textContent = t('Save expense');
+    $('#addDeleteBtn').classList.remove('hidden');
+    location.hash = '#add';
+  }
+  function init() {
+    const mSel = $('#addMethod');
+    mSel.innerHTML = METHODS.map(m => '<option value="' + m.key + '">' + esc(methodLabel(m.key)) + '</option>').join('');
+    renderCatGrid();
+    $('#catGrid').addEventListener('click', e => {
+      const b = e.target.closest('[data-cat]');
+      if (!b) return;
+      category = b.getAttribute('data-cat');
+      renderCatGrid();
+    });
+    $$('#typeSeg button').forEach(b => b.addEventListener('click', () => setType(b.getAttribute('data-type'))));
+    const amt = $('#addAmount');
+    amt.addEventListener('input', () => {
+      const digits = amt.value.replace(/[^\d]/g, '');
+      if (!digits) { amt.value = ''; return; }
+      amt.value = Number(digits).toLocaleString('en-US');
+    });
+    $('#addCancelBtn').addEventListener('click', () => { resetForm(); location.hash = '#transactions'; });
+    $('#addDeleteBtn').addEventListener('click', async () => {
+      if (!editingId) return;
+      await Store.remove('transactions', editingId);
+      const id = editingId;
+      resetForm();
+      await App.reload();
+      Core.toast(t('Transaction deleted.'));
+      location.hash = '#transactions';
+    });
+    $('#addForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const amount = parseAmount($('#addAmount').value);
+      if (!amount || amount <= 0) { Core.toast(t('Please enter an amount greater than 0.')); return; }
+      if (!category) { Core.toast(t('Please pick a category.')); return; }
+      const date = $('#addDate').value;
+      if (!date) { Core.toast(t('Please pick a date.')); return; }
+      const item = {
+        id: editingId || uid(),
+        type,
+        amount: Math.round(amount),
+        category,
+        desc: $('#addDesc').value.trim(),
+        date,
+        method: $('#addMethod').value,
+        note: $('#addNote').value.trim(),
+        created: editingId ? undefined : new Date().toISOString()
+      };
+      const savedType = type;
+      if (editingId) {
+        const list = await Store.getAll('transactions');
+        const old = list.find(v => v.id === editingId);
+        if (old && old.created) item.created = old.created;
+      }
+      await Store.put('transactions', item);
+      const wasEdit = !!editingId;
+      resetForm();
+      await App.reload();
+      Core.toast(t(wasEdit ? 'Transaction updated.' : (savedType === 'income' ? 'Income saved.' : 'Expense saved.')));
+      location.hash = '#transactions';
+    });
+  }
+  return { init, onShow, openEdit, resetForm, renderCatGrid };
+})();
+
+/* ---------------- Import ---------------- */
+const Import = (() => {
+  const { $, $$, esc, fmtKs, parseAmount, t, uid, todayISO } = Core;
+  let mode = 'excel';
+  let parsedRows = [];
+  let columns = [];
+  let map = { date: -1, desc: -1, amount: -1, category: -1, debit: -1, credit: -1 };
+  let existingKeys = new Set();
+  function normHeader(h) {
+    return String(h == null ? '' : h).trim().toLowerCase().replace(/[^a-z0-9]+/g, ' ');
+  }
+  function autoDetect() {
+    const heads = columns.map(normHeader);
+    const find = (...words) => {
+      for (let i = 0; i < heads.length; i++) {
+        if (words.some(w => heads[i].indexOf(w) >= 0)) return i;
+      }
+      return -1;
+    };
+    map.date = find('date', 'txn date', 'transaction date');
+    map.desc = find('desc', 'detail', 'narration', 'particular', 'merchant', 'remark', 'note');
+    map.amount = find('amount', 'amt', 'value', 'total');
+    map.debit = find('debit', 'dr ', 'withdraw', 'payment out', 'money out');
+    map.credit = find('credit', 'cr ', 'deposit', 'payment in', 'money in');
+    map.category = find('categor');
+    if (map.date < 0) map.date = 0;
+    if (map.desc < 0) map.desc = map.date === 0 ? 1 : 0;
+    if (mode === 'kbzpay' && (map.debit >= 0 || map.credit >= 0)) { map.amount = -1; }
+    else if (map.amount < 0) map.amount = heads.length > 2 ? 2 : 1;
+  }
+  function parseDateCell(v) {
+    if (v == null || v === '') return '';
+    if (v instanceof Date && !isNaN(v)) return todayISO(v);
+    if (typeof v === 'number' && v > 20000 && v < 80000) {
+      const base = new Date(Date.UTC(1899, 11, 30));
+      base.setUTCDate(base.getUTCDate() + Math.floor(v));
+      return todayISO(base);
+    }
+    const s = String(v).trim();
+    let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+    m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+    if (m) {
+      let y = Number(m[3]);
+      if (y < 100) y += 2000;
+      const a = Number(m[1]), b = Number(m[2]);
+      const day = a > 12 ? a : b, mon = a > 12 ? b : a;
+      if (mon >= 1 && mon <= 12 && day >= 1 && day <= 31) return y + '-' + String(mon).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+    }
+    m = s.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})/);
+    if (m) {
+      const months = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+      const mon = months[m[2].slice(0, 3).toLowerCase()];
+      if (mon) return m[3] + '-' + String(mon).padStart(2, '0') + '-' + String(Number(m[1])).padStart(2, '0');
+    }
+    const d = new Date(s);
+    if (!isNaN(d)) return todayISO(d);
+    return '';
+  }
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], cur = '', inQ = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (inQ) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { cur += '"'; i++; } else inQ = false;
+        } else cur += c;
+      } else if (c === '"') inQ = true;
+      else if (c === ',') { row.push(cur); cur = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cur); cur = '';
+        if (row.some(v => String(v).trim() !== '')) rows.push(row);
+        row = [];
+      } else cur += c;
+    }
+    if (cur !== '' || row.length) { row.push(cur); if (row.some(v => String(v).trim() !== '')) rows.push(row); }
+    return rows;
+  }
+  function rowsToModel(rawRows) {
+    if (!rawRows || rawRows.length < 2) return [];
+    columns = rawRows[0].map((h, i) => String(h == null || h === '' ? 'Column ' + (i + 1) : h));
+    autoDetect();
+    const out = [];
+    for (let r = 1; r < rawRows.length; r++) {
+      const row = rawRows[r];
+      if (!row || row.every(v => v == null || String(v).trim() === '')) continue;
+      const get = i => (i >= 0 && i < row.length ? row[i] : '');
+      let type = 'expense', amount = NaN;
+      if (mode === 'kbzpay' && (map.debit >= 0 || map.credit >= 0)) {
+        const d = parseAmount(get(map.debit));
+        const c = parseAmount(get(map.credit));
+        if (!isNaN(d) && d > 0) { type = 'expense'; amount = d; }
+        else if (!isNaN(c) && c > 0) { type = 'income'; amount = c; }
+        else continue;
+      } else {
+        amount = parseAmount(get(map.amount));
+        if (isNaN(amount) || amount === 0) continue;
+        if (amount < 0) { type = 'income'; amount = Math.abs(amount); }
+      }
+      const date = parseDateCell(get(map.date)) || todayISO();
+      const desc = String(get(map.desc) == null ? '' : get(map.desc)).trim();
+      const category = matchCategoryName(get(map.category));
+      out.push({ date, desc, type, amount: Math.round(amount), category, method: mode === 'kbzpay' ? 'kbzpay' : 'other', note: '', dup: false });
+    }
+    return out;
+  }
+  async function parsePdfText(buf) {
+    if (!window.pdfjsLib) throw new Error('pdf');
+    const doc = await window.pdfjsLib.getDocument({ data: buf }).promise;
+    let text = '';
+    for (let p = 1; p <= doc.numPages; p++) {
+      const page = await doc.getPage(p);
+      const tc = await page.getTextContent();
+      // Rebuild lines: pdf.js returns one item per text run, so group
+      // items that share a baseline (same y) into one line. Joining
+      // everything with spaces would merge a whole page into one line.
+      const rows = {};
+      tc.items.forEach(it => {
+        const y = Math.round((it.transform && it.transform[5]) || 0);
+        const x = (it.transform && it.transform[4]) || 0;
+        (rows[y] = rows[y] || []).push({ x, str: it.str });
+      });
+      const ys = Object.keys(rows).map(Number).sort((a, b) => b - a);
+      for (const y of ys) {
+        const parts = rows[y].sort((a, b) => a.x - b.x).map(o => o.str);
+        text += parts.join(' ') + '\n';
+      }
+    }
+    const lines = text.split('\n');
+    const rows = [['Date', 'Description', 'Amount']];
+    const dateRe = /(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})/;
+    for (const line of lines) {
+      const dm = line.match(dateRe);
+      if (!dm) continue;
+      // Take the first amount after the date: in a statement the
+      // debit or credit comes before the running balance column.
+      const rest = line.slice(dm.index + dm[0].length);
+      const nums = rest.match(/-?[\d,]+\.\d{2}|-?[\d,]+/g);
+      if (!nums || !nums.length) continue;
+      const amt = parseAmount(nums[0]);
+      if (isNaN(amt) || amt === 0) continue;
+      let desc = rest.replace(/-?[\d,]+\.\d{2}|-?[\d,]+/g, '').replace(/\s+/g, ' ').trim();
+      if (!desc) desc = 'KBZPay transaction';
+      rows.push([dm[0], desc, Math.abs(amt)]);
+    }
+    return rows;
+  }
+  function markDups(rows) {
+    rows.forEach(r => {
+      const key = r.date + '|' + r.amount + '|' + (r.desc || '').toLowerCase();
+      r.dup = existingKeys.has(key);
+    });
+  }
+  function renderMap() {
+    const wrap = $('#importMapRows');
+    if (!wrap) return;
+    const opts = i => columns.map((h, idx) => '<option value="' + idx + '"' + (map[i] === idx ? ' selected' : '') + '>' + esc(h) + '</option>').join('');
+    const field = (key, label) =>
+      '<div><label>' + esc(label) + '</label><select class="select" data-map="' + key + '"><option value="-1">--</option>' + opts(key) + '</select></div>';
+    let html = '<div class="map-row">' + field('date', t('Date')) + field('desc', t('Description')) + '</div>';
+    if (mode === 'kbzpay' && (columns.some(h => /debit|withdraw/i.test(h)) || columns.some(h => /credit|deposit/i.test(h)))) {
+      html += '<div class="map-row">' + field('debit', 'Debit (expense)') + field('credit', 'Credit (income)') + '</div>';
+    } else {
+      html += '<div class="map-row">' + field('amount', t('Amount (MMK)')) + field('category', t('Category')) + '</div>';
+    }
+    wrap.innerHTML = html;
+    $$('#importMapRows select').forEach(sel => sel.addEventListener('change', () => {
+      map[sel.getAttribute('data-map')] = Number(sel.value);
+      parsedRows = rebuildFromRaw();
+      markDups(parsedRows);
+      renderReview();
+    }));
+  }
+  let lastRaw = null;
+  function rebuildFromRaw() {
+    return rowsToModel(lastRaw);
+  }
+  function renderReview() {
+    const body = $('#importReviewBody');
+    const count = $('#importCount');
+    const newRows = parsedRows.filter(r => !r.dup);
+    const dups = parsedRows.length - newRows.length;
+    if (count) count.textContent = parsedRows.length + ' ' + t('entries') + ' · ' + newRows.length + ' ' + t('new') + (dups ? ' · ' + dups + ' ' + t('duplicates skipped') : '');
+    if (!body) return;
+    body.innerHTML = parsedRows.slice(0, 30).map(r =>
+      '<tr' + (r.dup ? ' class="dup"' : '') + '><td>' + esc(Core.fmtDate(r.date)) + '</td><td>' + esc(r.desc || catLabel(r.category)) + '</td>' +
+      '<td>' + esc(t(r.type === 'expense' ? 'Expense' : 'Income')) + '</td><td class="num">' + esc(fmtKs(r.amount)) + '</td>' +
+      '<td>' + esc(catLabel(r.category)) + '</td><td>' + esc(r.dup ? t('Duplicate') : t('Ready')) + '</td></tr>'
+    ).join('');
+    const go = $('#importGoBtn');
+    if (go) go.disabled = newRows.length === 0;
+  }
+  function showError(msg) {
+    const el = $('#importError');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+  function hideError() { $('#importError').classList.add('hidden'); }
+  function resetImport() {
+    parsedRows = []; columns = []; lastRaw = null;
+    map = { date: -1, desc: -1, amount: -1, category: -1, debit: -1, credit: -1 };
+    $('#importMap').classList.add('hidden');
+    $('#importFileChip').innerHTML = '';
+    $('#importFile').value = '';
+    hideError();
+  }
+  async function handleFile(file) {
+    if (!file) return;
+    hideError();
+    const name = file.name.toLowerCase();
+    const isPdf = name.endsWith('.pdf');
+    const isCsv = name.endsWith('.csv');
+    const isXlsx = name.endsWith('.xlsx') || name.endsWith('.xls');
+    if (!isPdf && !isCsv && !isXlsx) { showError(t('This file type is not supported. Use an Excel, CSV, or PDF file.')); return; }
+    if (isPdf && mode !== 'kbzpay') { showError(t('This file type is not supported. Use an Excel, CSV, or PDF file.')); return; }
+    $('#importFileChip').innerHTML = '<span class="file-chip">' + esc(file.name) + '</span>';
+    const buf = await file.arrayBuffer();
+    try {
+      let raw;
+      if (isXlsx) {
+        if (!window.XLSX) throw new Error('xlsx-missing');
+        const wb = window.XLSX.read(buf, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        raw = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      } else if (isCsv) {
+        raw = parseCSV(new TextDecoder().decode(buf));
+      } else {
+        raw = await parsePdfText(buf);
+      }
+      lastRaw = raw;
+      parsedRows = rowsToModel(raw);
+      const list = await Store.getAll('transactions');
+      existingKeys = new Set(list.map(x => x.date + '|' + x.amount + '|' + (x.desc || '').toLowerCase()));
+      markDups(parsedRows);
+      if (!parsedRows.length) {
+        showError(t(isPdf ? 'Could not read any transactions from this PDF. Check the file is a KBZPay statement, or add transactions by hand.' : 'Could not read any rows from this file. Check it is an Excel or CSV file with a header row, or add transactions by hand.'));
+        $('#importMap').classList.add('hidden');
+        return;
+      }
+      renderMap();
+      renderReview();
+      $('#importMap').classList.remove('hidden');
+    } catch (e) {
+      showError(t(isPdf ? 'Could not read any transactions from this PDF. Check the file is a KBZPay statement, or add transactions by hand.' : 'Could not read any rows from this file. Check it is an Excel or CSV file with a header row, or add transactions by hand.'));
+    }
+  }
+  function init() {
+    $('#importFile').accept = '.xlsx,.xls,.csv';
+    $$('#importModeSeg button').forEach(b => b.addEventListener('click', () => {
+      mode = b.getAttribute('data-mode');
+      $$('#importModeSeg button').forEach(x => x.classList.toggle('on', x === b));
+      $('#importModeNote').textContent = t(mode === 'kbzpay'
+        ? 'KBZPay statements: Excel, CSV, or the PDF statement from the KBZPay app. Debits become expenses, credits become income.'
+        : 'Excel (.xlsx) or CSV files with columns for date, description, amount and category.');
+      $('#importFile').accept = mode === 'kbzpay' ? '.xlsx,.xls,.csv,.pdf' : '.xlsx,.xls,.csv';
+      resetImport();
+    }));
+    const drop = $('#importDrop');
+    const input = $('#importFile');
+    $('#importPickBtn').addEventListener('click', () => input.click());
+    input.addEventListener('change', () => handleFile(input.files[0]));
+    ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drag'); }));
+    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('drag'); }));
+    drop.addEventListener('drop', e => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) handleFile(f); });
+    $('#importCancelBtn').addEventListener('click', resetImport);
+    $('#importGoBtn').addEventListener('click', async () => {
+      const fresh = parsedRows.filter(r => !r.dup);
+      if (!fresh.length) { Core.toast(t('Nothing new to import.')); return; }
+      for (const r of fresh) {
+        await Store.put('transactions', {
+          id: uid(), type: r.type, amount: r.amount, category: r.category,
+          desc: r.desc, date: r.date, method: r.method, note: '',
+          created: new Date().toISOString()
+        });
+      }
+      const n = fresh.length;
+      resetImport();
+      await App.reload();
+      Core.toast(t('Imported.') + ' ' + n + ' ' + t('new') + '.');
+      location.hash = '#transactions';
+    });
+  }
+  return { init, resetImport };
+})();
+
+/* ---------------- Budget ---------------- */
+const Budget = (() => {
+  const { $, $$, esc, fmtKs, parseAmount, t, monthKey } = Core;
+  let txs = [];
+  function setTxs(list) { txs = list; }
+  function render() {
+    const input = $('#budgetMonthInput');
+    if (input && document.activeElement !== input) input.value = Core.settings.monthBudget ? Number(Core.settings.monthBudget).toLocaleString('en-US') : '';
+    const mk = monthKey();
+    const spentByCat = {};
+    txs.filter(x => x.type === 'expense' && monthKey(x.date) === mk).forEach(x => { spentByCat[x.category] = (spentByCat[x.category] || 0) + (Number(x.amount) || 0); });
+    const list = $('#catBudgetList');
+    if (!list) return;
+    list.innerHTML = CATEGORIES.map(c => {
+      const spent = spentByCat[c.key] || 0;
+      const limit = Number((Core.settings.catBudgets || {})[c.key]) || 0;
+      const pct = limit ? Math.min(100, Math.round(spent / limit * 100)) : 0;
+      const cls = limit && spent > limit ? 'over' : (limit && pct >= 80 ? 'warn' : '');
+      return '<div class="cat-budget-row"><span class="bar-ico">' + Icons.catIcon(c.key, 16) + '</span>' +
+        '<span class="cb-name">' + esc(catLabel(c.key)) + '</span>' +
+        '<input class="input cb-input num" type="text" inputmode="numeric" data-cat-budget="' + c.key + '" value="' + (limit ? limit.toLocaleString('en-US') : '') + '" placeholder="0" aria-label="' + esc(catLabel(c.key)) + ' budget">' +
+        '<span class="cb-track ' + cls + '"><i style="width:' + pct + '%"></i></span>' +
+        '<span class="cb-spent num">' + esc(fmtKs(spent)) + (limit ? ' / ' + esc(fmtKs(limit)) : '') + '</span></div>';
+    }).join('');
+    $$('#catBudgetList [data-cat-budget]').forEach(inp => inp.addEventListener('change', () => {
+      const v = parseAmount(inp.value);
+      const key = inp.getAttribute('data-cat-budget');
+      if (!Core.settings.catBudgets) Core.settings.catBudgets = {};
+      if (!isNaN(v) && v > 0) Core.settings.catBudgets[key] = Math.round(v);
+      else delete Core.settings.catBudgets[key];
+      Core.saveSettingsNow();
+      render();
+    }));
+  }
+  function init() {
+    const input = $('#budgetMonthInput');
+    input.addEventListener('input', () => {
+      const digits = input.value.replace(/[^\d]/g, '');
+      input.value = digits ? Number(digits).toLocaleString('en-US') : '';
+    });
+    $('#budgetForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const v = parseAmount(input.value);
+      Core.settings.monthBudget = (!isNaN(v) && v > 0) ? Math.round(v) : 0;
+      Core.saveSettingsNow();
+      Core.toast(t('Budget saved.'));
+      App.reload();
+    });
+  }
+  return { setTxs, render, init };
+})();
+
+/* ---------------- Export ---------------- */
+const Export = (() => {
+  const { t } = Core;
+  function downloadBlob(blob, filename) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  async function exportXlsx() {
+    const list = await Store.getAll('transactions');
+    if (!list.length) { Core.toast(t('No transactions to export.')); return; }
+    if (!window.XLSX) { Core.toast('Excel library did not load. Check your connection and try again.'); return; }
+    const rows = list.map(x => ({
+      Date: x.date, Type: x.type, Description: x.desc || '', Category: catLabel(x.category),
+      Amount: x.amount, Method: methodLabel(x.method), Note: x.note || ''
+    }));
+    const ws = window.XLSX.utils.json_to_sheet(rows);
+    const wb = window.XLSX.utils.book_new();
+    window.XLSX.utils.book_append_sheet(wb, ws, 'Transactions');
+    window.XLSX.writeFile(wb, 'nes-finance-transactions.xlsx');
+    Core.toast(t('Exported.'));
+  }
+  function exportCsv() {
+    Store.getAll('transactions').then(list => {
+      if (!list.length) { Core.toast(t('No transactions to export.')); return; }
+      const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const lines = [['Date', 'Type', 'Description', 'Category', 'Amount', 'Method', 'Note'].join(',')];
+      list.forEach(x => lines.push([x.date, x.type, q(x.desc || ''), q(catLabel(x.category)), x.amount, q(methodLabel(x.method)), q(x.note || '')].join(',')));
+      downloadBlob(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }), 'nes-finance-transactions.csv');
+      Core.toast(t('Exported.'));
+    });
+  }
+  function init() {
+    document.getElementById('exportXlsxBtn').addEventListener('click', exportXlsx);
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+  }
+  return { init, exportXlsx, exportCsv };
+})();
+
+/* ---------------- Settings ---------------- */
+const Settings = (() => {
+  const { $, t, fmtKs } = Core;
+  function render() {
+    const sub = $('#settingsBudgetSub');
+    const b = Number(Core.settings.monthBudget) || 0;
+    if (sub) sub.textContent = b ? fmtKs(b) + ' · ' + t('this month') : t('No budget set');
+  }
+  function init() {
+    document.getElementById('clearDataBtn').addEventListener('click', async () => {
+      if (!window.confirm(t('Are you sure you want to delete all data? This cannot be undone.'))) return;
+      await Store.clearAll();
+      Core.settings.monthBudget = 0;
+      Core.settings.catBudgets = {};
+      Core.saveSettingsNow();
+      await App.reload();
+      Core.toast(t('All data cleared.'));
+    });
+  }
+  return { render, init };
+})();
+
+/* ---------------- Coffee ---------------- */
+const Coffee = (() => {
+  const { $, esc, fmtKs, t, uid } = Core;
+  let shotDataUrl = '';
+  async function renderList() {
+    const el = $('#coffeeList');
+    if (!el) return;
+    const list = await Store.getAll('coffees');
+    list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    if (!list.length) {
+      el.innerHTML = '<div class="empty"><h3>' + esc(t('No coffees yet.')) + '</h3><p>' + esc(t('Your first coffee will show up here.')) + '</p></div>';
+      return;
+    }
+    el.innerHTML = list.map(c =>
+      '<div class="row">' + (c.shot ? '<img class="coffee-thumb" src="' + esc(c.shot) + '" alt="">' : '<span class="coffee-ico">' + Icons.coffee(22) + '</span>') +
+      '<div class="row-main"><p class="row-title">' + esc(c.name || t('Your coffee')) + '</p>' +
+      '<p class="row-sub">' + esc(Core.fmtDate(c.date)) + '</p></div>' +
+      '<span class="row-value num">' + (c.amount ? esc(fmtKs(c.amount)) : '') + '</span></div>'
+    ).join('');
+  }
+  function showCard(which) {
+    ['coffeeFormCard', 'coffeeBrewingCard', 'coffeeThanksCard'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden', id !== which);
+    });
+  }
+  function init() {
+    const shotInput = $('#coffeeShot');
+    $('#coffeeShotBtn').addEventListener('click', () => shotInput.click());
+    shotInput.addEventListener('change', () => {
+      const f = shotInput.files && shotInput.files[0];
+      if (!f) return;
+      $('#coffeeShotName').textContent = f.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        shotDataUrl = String(reader.result || '');
+        const pv = $('#coffeeShotPreview');
+        pv.innerHTML = '<img src="' + esc(shotDataUrl) + '" alt="">';
+        pv.classList.remove('hidden');
+      };
+      reader.readAsDataURL(f);
+    });
+    $('#coffeeForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!shotDataUrl) { Core.toast(t('Please choose a screenshot first.')); return; }
+      showCard('coffeeBrewingCard');
+      const amount = Core.parseAmount($('#coffeeAmount').value);
+      const item = {
+        id: uid(),
+        name: $('#coffeeName').value.trim(),
+        amount: (!isNaN(amount) && amount > 0) ? Math.round(amount) : 0,
+        date: Core.todayISO(),
+        shot: shotDataUrl
+      };
+      await Store.put('coffees', item);
+      setTimeout(() => {
+        showCard('coffeeThanksCard');
+        Core.toast(t('Thank you, your coffee was saved.'));
+        renderList();
+      }, 1200);
+    });
+    $('#coffeeAgainBtn').addEventListener('click', () => {
+      $('#coffeeForm').reset();
+      shotDataUrl = '';
+      $('#coffeeShotName').textContent = t('No file chosen');
+      $('#coffeeShotPreview').innerHTML = '';
+      $('#coffeeShotPreview').classList.add('hidden');
+      showCard('coffeeFormCard');
+    });
+  }
+  return { init, renderList };
+})();
+
+/* ---------------- App: startup wiring ---------------- */
+const App = (() => {
+  const { $, $$, MAINTENANCE, TERMS_VERSION, applyLang, applyTheme, closeWhatsNew, finishBoot, hideTermsGate, maybeShowWhatsNew, openWhatsNew, renderVersion, route, saveSettingsNow, setBootProgress, setTermsReading } = Core;
+  const settings = Core.settings;
+  async function reload() {
+    const list = await Store.getAll('transactions');
+    Dashboard.setTxs(list);
+    Transactions.setTxs(list);
+    Budget.setTxs(list);
+    Dashboard.render();
+    Transactions.render();
+    Budget.render();
+    Settings.render();
+  }
+  function init() {
+    if (MAINTENANCE) {
+      applyLang(settings.lang, true);
+      const m = $('#maintenanceScreen');
+      if (m) { m.classList.remove('hidden'); m.removeAttribute('aria-hidden'); }
+      Core.hideBootLoader();
+      Core.startMaintenanceTimer();
+      return;
+    }
+    setBootProgress(55);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setBootProgress(75)).catch(() => {});
+    ['txList', 'recentList', 'breakdownCard', 'budgetCard', 'catBudgetList', 'coffeeList', 'wnBody', 'importReviewBody', 'catGrid'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute('data-no-i18n', '');
+    });
+    applyTheme();
+    applyLang(settings.lang);
+    $('#themeBtn').addEventListener('click', () => {
+      settings.theme = settings.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+    });
+    $$('#langSeg button').forEach(b => b.addEventListener('click', () => {
+      applyLang(b.getAttribute('data-lang'));
+      Add.renderCatGrid();
+      Transactions.rebuildFilters();
+      reload();
+    }));
+    const wnLink = $('#whatsNewLink');
+    if (wnLink) wnLink.addEventListener('click', e => { e.preventDefault(); openWhatsNew(Object.keys(Core.WHATS_NEW)); });
+    const wnModal = $('#whatsNewModal');
+    if (wnModal) wnModal.addEventListener('click', e => { if (e.target === wnModal) closeWhatsNew(); });
+    const wnBtn = $('#wnGotIt');
+    if (wnBtn) wnBtn.addEventListener('click', closeWhatsNew);
+    const gate = $('#termsGate');
+    const agreeBtn = $('#termsAgreeBtn');
+    if (agreeBtn) agreeBtn.addEventListener('click', () => {
+      settings.termsAccepted = true;
+      settings.termsVersion = TERMS_VERSION;
+      settings.termsDate = Core.todayISO();
+      saveSettingsNow();
+      hideTermsGate();
+      maybeShowWhatsNew();
+    });
+    const declineBtn = $('#termsDeclineBtn');
+    if (declineBtn) declineBtn.addEventListener('click', () => {
+      $('#termsGateMain').classList.add('hidden');
+      $('#termsDeclineCard').classList.remove('hidden');
+    });
+    const reviewBtn = $('#termsReviewBtn');
+    if (reviewBtn) reviewBtn.addEventListener('click', () => {
+      $('#termsDeclineCard').classList.add('hidden');
+      $('#termsGateMain').classList.remove('hidden');
+    });
+    const fullLink = $('#termsGateFullLink');
+    if (fullLink) fullLink.addEventListener('click', () => {
+      setTermsReading(true);
+      location.hash = '#terms';
+    });
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#terms' || location.hash === '#cookies') setTermsReading(true);
+      else Core.updateTermsGate();
+      route();
+    });
+    $('#contactForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const q = $('#contactQuestion').value.trim();
+      if (!q) { Core.toast(t('Please write your question first.')); return; }
+      const name = $('#contactName').value.trim();
+      const text = (name ? 'Name: ' + name + '\n' : '') + 'Question: ' + q + '\n(App: NES Finance)';
+      window.open('https://t.me/henzofflimits?text=' + encodeURIComponent(text), '_blank');
+    });
+    Transactions.init();
+    Add.init();
+    Import.init();
+    Budget.init();
+    Export.init();
+    Settings.init();
+    Coffee.init();
+    if (window.pdfjsLib) {
+      try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } catch (e) {}
+    }
+    Store.init().then(async () => {
+      setBootProgress(90);
+      await reload();
+      route();
+      renderVersion();
+      if (!Core.updateTermsGate()) maybeShowWhatsNew();
+      finishBoot();
+    });
+  }
+  return { init, reload };
+})();
+App.init();
+</script>
+</body>
+</html>
