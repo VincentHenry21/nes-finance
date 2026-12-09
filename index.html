@@ -264,23 +264,38 @@ html.dark .row-value.in { color: var(--green); }
 .muted { color: var(--muted); }
 .num { font-variant-numeric: tabular-nums; }
 
-/* ---------- Hero balance ---------- */
+/* ---------- Hero balance: bank card ---------- */
 .hero { margin-bottom: 24px; }
 .hero-balance {
-  background: var(--green-deep);
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 35%, #15803d 65%, #14532d 100%);
   color: #fff;
-  border-radius: var(--radius-lg);
-  padding: 24px;
+  border-radius: 18px;
+  padding: 16px 22px;
   box-shadow: var(--shadow);
   position: relative; overflow: hidden;
+  max-width: 420px; margin: 0 auto;
+  aspect-ratio: 1.586;
+  display: flex; flex-direction: column; justify-content: space-between;
 }
-html.dark .hero-balance { background: #14532d; }
-.hero-balance .hero-label { font-size: 13.5px; font-weight: 600; opacity: 0.85; }
-.hero-balance .hero-amount { font-family: var(--font-head); font-size: 40px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin: 2px 0 8px; }
-.hero-balance .hero-sub { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13.5px; opacity: 0.92; }
-.hero-balance .hero-sub b { font-weight: 700; }
-.hero-balance .hero-logo { position: absolute; right: 16px; top: 16px; width: 52px; height: 52px; opacity: 0.95; }
+.hero-balance::after {
+  content: ''; position: absolute; right: -60px; top: -60px; width: 180px; height: 180px;
+  border-radius: 50%; background: rgba(255,255,255,0.08); pointer-events: none;
+}
+.hero-balance .hero-label { font-size: 13px; font-weight: 600; opacity: 0.85; }
+.hero-balance .hero-amount { font-family: var(--font-head); font-size: 36px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin: 2px 0 0; }
+.bank-top { display: flex; align-items: center; gap: 10px; }
+.hero-balance .hero-logo { position: static; width: 40px; height: 40px; flex: 0 0 auto; opacity: 0.95; }
 .hero-balance .hero-logo img { width: 100%; height: 100%; object-fit: contain; }
+.bank-brand { font-family: var(--font-head); font-size: 17px; font-weight: 700; letter-spacing: 0.01em; }
+.bank-tag { margin-left: auto; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; border: 1px solid rgba(255,255,255,0.5); border-radius: 999px; padding: 3px 8px; opacity: 0.9; }
+.bank-chip-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.bank-chip { width: 44px; height: 34px; flex: 0 0 auto; }
+.bank-number { font-size: 16px; font-weight: 600; letter-spacing: 0.14em; }
+.bank-bottom { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; }
+.bank-small-label { display: block; font-size: 10px; font-weight: 600; letter-spacing: 0.12em; opacity: 0.75; }
+.bank-name { display: block; font-size: 14px; font-weight: 700; letter-spacing: 0.08em; margin-top: 2px; }
+.hero-sub { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); margin-top: 12px; justify-content: center; }
+.hero-sub b { font-weight: 700; color: var(--ink); }
 
 /* ---------- KPI cards ---------- */
 .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -496,6 +511,12 @@ html.dark .bottom-nav a.on { color: var(--green); }
 /* ---------- Maintenance timer ---------- */
 .maintenance-timer { font-family: var(--font-head); font-size: 20px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 .maintenance-timer.checking { font-size: 16px; color: var(--muted); }
+.lofi { margin-top: 10px; width: 100%; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--surface); }
+.lofi-title { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 8px; }
+.lofi-row { display: flex; align-items: center; gap: 10px; }
+.lofi-btn { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--green); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.lofi-btn:active { transform: scale(0.94); }
+.lofi-track { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
 
 /* ---------- View extras ---------- */
 .view-desc { color: var(--muted); margin: -8px 0 18px; max-width: 560px; }
@@ -610,6 +631,15 @@ html.dark .coffee-ico { color: var(--green); }
     <h1 data-i18n="Under maintenance">Under maintenance</h1>
     <p data-i18n="We're updating NES Finance. We'll be back soon.">We're updating NES Finance. We'll be back soon.</p>
     <p class="maintenance-timer" id="maintenanceTimer">Back in about 10:00</p>
+    <div class="lofi" id="lofiPlayer">
+      <p class="lofi-title" data-i18n="Lofi while you wait">Lofi while you wait</p>
+      <div class="lofi-row">
+        <button type="button" class="lofi-btn" id="lofiPlayBtn" aria-label="Play lofi"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+        <span class="lofi-track" id="lofiTrackName">Tokyo Lofi · ZephiraMusic</span>
+        <button type="button" class="lofi-btn" id="lofiNextBtn" aria-label="Next track"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5v13l8-6.5z"/><path d="M19 5v14"/></svg></button>
+      </div>
+      <audio id="lofiAudio" preload="none"></audio>
+    </div>
   </div>
 </div>
 <script>
@@ -647,14 +677,28 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
   <section class="view" id="view-home">
     <div class="hero">
       <div class="hero-balance">
-        <span class="hero-logo"><img src="logo-green-tile.png" alt=""></span>
-        <p class="hero-label" data-i18n="Balance">Balance</p>
-        <p class="hero-amount num" id="heroBalance">0 Ks</p>
-        <p class="hero-sub">
-          <span><span id="heroIncomeLabel" data-i18n="Income this month">Income this month</span>: <b class="num" id="heroIncome">0 Ks</b></span>
-          <span><span id="heroSpentLabel" data-i18n="Spent this month">Spent this month</span>: <b class="num" id="heroSpent">0 Ks</b></span>
-        </p>
+        <div class="bank-top">
+          <span class="hero-logo"><img src="logo-green-tile.png" alt=""></span>
+          <span class="bank-brand">NES Finance</span>
+          <span class="bank-tag" data-i18n="MEMBER">MEMBER</span>
+        </div>
+        <div class="bank-chip-row">
+          <svg class="bank-chip" viewBox="0 0 48 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="46" height="34" rx="7" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/><path d="M1 12h14M1 24h14M33 12h14M33 24h14M17 1v10M17 25v10M31 1v10M31 25v10" stroke="#b45309" stroke-width="1.5"/><rect x="17" y="12" width="14" height="12" rx="2" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/></svg>
+          <span class="bank-number num">•••• •••• •••• 2394</span>
+        </div>
+        <div>
+          <p class="hero-label" data-i18n="Balance">Balance</p>
+          <p class="hero-amount num" id="heroBalance">0 Ks</p>
+        </div>
+        <div class="bank-bottom">
+          <div><span class="bank-small-label" data-i18n="CARD HOLDER">CARD HOLDER</span><span class="bank-name">THIT SAR</span></div>
+          <div><span class="bank-small-label" data-i18n="MEMBER SINCE">MEMBER SINCE</span><span class="bank-name num">12/2026</span></div>
+        </div>
       </div>
+      <p class="hero-sub">
+        <span><span id="heroIncomeLabel" data-i18n="Income this month">Income this month</span>: <b class="num" id="heroIncome">0 Ks</b></span>
+        <span><span id="heroSpentLabel" data-i18n="Spent this month">Spent this month</span>: <b class="num" id="heroSpent">0 Ks</b></span>
+      </p>
     </div>
     <div class="kpi-grid">
       <div class="card kpi">
@@ -1156,11 +1200,15 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
 const Core = (() => {
 /* Version rule: bump the version on every deployment. Patch number for fixes, minor number for new features. */
 /* Rule for future updates: add a new WHATS_NEW entry and bump APP_VERSION, the dialog appears by itself after the update. */
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 const TERMS_VERSION = '1.0';
 /* Maintenance mode: set MAINTENANCE = true and deploy to show maintenance during an update, then deploy the new version with MAINTENANCE = false to go live. */
-const MAINTENANCE = false;
+const MAINTENANCE = true;
 const WHATS_NEW = {
+  '1.0.1': [
+    'Balance card redesigned as a bank card: chip, card number, card holder, and member since.',
+    'Lofi player added to the maintenance screen: 3 free lofi tracks while you wait.'
+  ],
   '1.0.0': [
     'NES Finance is here: track every kyat in MMK.',
     'Add expenses and income with categories, dates, and payment methods.',
@@ -1171,6 +1219,7 @@ const WHATS_NEW = {
 };
 /* Patch Notes dates, one per version in WHATS_NEW. Newest version is listed first in the Patch Notes view. */
 const PATCH_DATES = {
+  '1.0.1': '10 Dec 2026',
   '1.0.0': '9 Dec 2026'
 };
 
@@ -1293,6 +1342,8 @@ const I18N_EN = {
   'Terms and Conditions': 'Terms and Conditions', 'Cookie Policy': 'Cookie Policy',
   "What's New": "What's New", "What's New in": "What's New in", 'Got it': 'Got it',
   'Patch Notes': 'Patch Notes', 'Every version of NES Finance, newest first.': 'Every version of NES Finance, newest first.',
+  'Lofi while you wait': 'Lofi while you wait', 'Music unavailable right now': 'Music unavailable right now',
+  'MEMBER': 'MEMBER', 'CARD HOLDER': 'CARD HOLDER', 'MEMBER SINCE': 'MEMBER SINCE',
   'Before you use NES Finance, please read and agree to the terms.': 'Before you use NES Finance, please read and agree to the terms.',
   'The app runs fully on your device.': 'The app runs fully on your device.',
   'Your records stay on this device, nothing is sent to a server.': 'Your records stay on this device, nothing is sent to a server.',
@@ -1401,6 +1452,8 @@ const I18N_MY = {
   'Terms and Conditions': 'စည်းမျဉ်းများနှင့် အခြေအနေများ', 'Cookie Policy': 'Cookie မူဝါဒ',
   "What's New": 'အသစ်ပါဝင်မှုများ', "What's New in": 'အသစ်ပါဝင်မှုများ', 'Got it': 'ရပါပြီ',
   'Patch Notes': 'ဗားရှင်းမှတ်တမ်းများ', 'Every version of NES Finance, newest first.': 'NES Finance ရဲ့ ဗားရှင်းတိုင်း၊ အသစ်ဆုံးက အရင်ဆုံး။',
+  'Lofi while you wait': 'စောင့်နေစဉ် Lofi နားထောင်ပါ', 'Music unavailable right now': 'အခုသီချင်း မရနိုင်သေးပါ',
+  'MEMBER': 'အဖွဲ့ဝင်', 'CARD HOLDER': 'ကတ်ပိုင်ရှင်', 'MEMBER SINCE': 'အဖွဲ့ဝင်ဖြစ်သည်မှာ',
   'Before you use NES Finance, please read and agree to the terms.': 'NES Finance ကို မသုံးခင် စည်းမျဉ်းများကို ဖတ်ပြီး သဘောတူပေးပါ။',
   'The app runs fully on your device.': 'အက်ပ်က သင့်စက်ပေါ်မှာ အပြည့်အဝ အလုပ်လုပ်ပါတယ်။',
   'Your records stay on this device, nothing is sent to a server.': 'သင့်မှတ်တမ်းတွေက ဒီစက်ပေါ်မှာပဲ ရှိပါတယ်၊ ဆာဗာကို ဘာမှမပို့ပါဘူး။',
@@ -1608,6 +1661,53 @@ function startMaintenanceTimer() {
   tick();
   iv = setInterval(tick, 1000);
 }
+/* ---------------- Lofi while you wait (maintenance screen) ---------------- */
+const LOFI_TRACKS = [
+  { title: 'Tokyo Lofi', artist: 'ZephiraMusic', url: 'https://cdn.pixabay.com/download/audio/2026/09/16/audio_d11dc204cf.mp3?filename=zephiramusic-tokyo-lofi-604786.mp3' },
+  { title: 'Lofi', artist: 'Sub_Clair', url: 'https://cdn.pixabay.com/download/audio/2026/08/15/audio_7249b5f798.mp3?filename=sub_clair-lofi-586095.mp3' },
+  { title: 'Lofi Music', artist: 'BLESKSOUND', url: 'https://cdn.pixabay.com/download/audio/2026/11/29/audio_485b046643.mp3?filename=blesksound-lofi-music-643774.mp3' }
+];
+let lofiIndex = 0, lofiErrs = 0;
+function lofiUpdateBtn(playing) {
+  const b = $('#lofiPlayBtn');
+  if (!b) return;
+  b.innerHTML = playing
+    ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7z"/><path d="M13.5 5H17v14h-3.5z"/></svg>'
+    : '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+  b.setAttribute('aria-label', playing ? 'Pause lofi' : 'Play lofi');
+}
+function lofiLoad(i) {
+  const a = $('#lofiAudio'), n = $('#lofiTrackName');
+  if (!a) return;
+  lofiIndex = ((i % LOFI_TRACKS.length) + LOFI_TRACKS.length) % LOFI_TRACKS.length;
+  const tr = LOFI_TRACKS[lofiIndex];
+  if (a.getAttribute('src') !== tr.url) a.setAttribute('src', tr.url);
+  if (n) n.textContent = tr.title + ' · ' + tr.artist;
+}
+function lofiPlay() {
+  const a = $('#lofiAudio');
+  if (!a) return;
+  const p = a.play();
+  if (p && p.catch) p.catch(() => { /* autoplay blocked until a tap */ });
+}
+function initLofi() {
+  const a = $('#lofiAudio'), playBtn = $('#lofiPlayBtn'), nextBtn = $('#lofiNextBtn');
+  if (!a || !playBtn) return;
+  a.volume = 0.7;
+  lofiLoad(0);
+  playBtn.addEventListener('click', () => { if (a.paused) lofiPlay(); else a.pause(); });
+  if (nextBtn) nextBtn.addEventListener('click', () => { lofiLoad(lofiIndex + 1); lofiPlay(); });
+  a.addEventListener('play', () => lofiUpdateBtn(true));
+  a.addEventListener('pause', () => lofiUpdateBtn(false));
+  a.addEventListener('playing', () => { lofiErrs = 0; });
+  a.addEventListener('ended', () => { lofiLoad(lofiIndex + 1); lofiPlay(); });
+  a.addEventListener('error', () => {
+    lofiErrs++;
+    if (lofiErrs >= LOFI_TRACKS.length) { const n = $('#lofiTrackName'); if (n) n.textContent = t('Music unavailable right now'); return; }
+    lofiLoad(lofiIndex + 1); lofiPlay();
+  });
+  lofiPlay();
+}
 
 return {
   $, $$, esc, uid, fmtKs, parseAmount, todayISO, monthKey, monthName, fmtDate, daysAgoISO,
@@ -1615,7 +1715,7 @@ return {
   setBootProgress, hideBootLoader, finishBoot,
   showTermsGate, hideTermsGate, updateTermsGate, setTermsReading,
   openWhatsNew, closeWhatsNew, maybeShowWhatsNew, renderVersion,
-  startMaintenanceTimer, APP_VERSION, TERMS_VERSION, MAINTENANCE, WHATS_NEW,
+  startMaintenanceTimer, initLofi, APP_VERSION, TERMS_VERSION, MAINTENANCE, WHATS_NEW,
   ROUTES
 };
 })();
@@ -2589,6 +2689,7 @@ const App = (() => {
       if (m) { m.classList.remove('hidden'); m.removeAttribute('aria-hidden'); }
       Core.hideBootLoader();
       Core.startMaintenanceTimer();
+      Core.initLofi();
       return;
     }
     setBootProgress(55);
