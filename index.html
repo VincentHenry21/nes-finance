@@ -276,6 +276,16 @@ html.dark .row-value.in { color: var(--green); }
   max-width: 420px; margin: 0 auto;
   aspect-ratio: 1.586;
   display: flex; flex-direction: column; justify-content: space-between;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.25);
+  touch-action: pan-y;
+}
+.hero-balance.tilting { transition: none; will-change: transform; }
+.hero-balance > *:not(.bank-shine) { position: relative; z-index: 1; }
+.bank-shine {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(520px circle at var(--sx, 50%) var(--sy, 50%), rgba(255,255,255,0.30), rgba(255,255,255,0) 55%);
+  opacity: var(--shine, 0); transition: opacity 0.3s ease;
 }
 .hero-balance::after {
   content: ''; position: absolute; right: -60px; top: -60px; width: 180px; height: 180px;
@@ -461,12 +471,14 @@ html.dark .wn-ver { color: var(--green); }
   border-top: 1px solid var(--line);
   display: none;
 }
-.bottom-nav-inner { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+.bottom-nav-inner { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); }
 .bottom-nav a {
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   padding: 9px 2px calc(9px + env(safe-area-inset-bottom));
   font-size: 11px; font-weight: 600; color: var(--muted); text-decoration: none;
+  min-width: 0;
 }
+.bottom-nav a span { white-space: nowrap; }
 .bottom-nav a svg { width: 21px; height: 21px; }
 .bottom-nav a.on { color: var(--green-dark); }
 html.dark .bottom-nav a.on { color: var(--green); }
@@ -503,6 +515,13 @@ html.dark .bottom-nav a.on { color: var(--green); }
   .wn-backdrop, .modal-backdrop { padding: 0; align-items: flex-end; }
   .wn-card, .modal-card.sheet { border-radius: var(--radius-lg) var(--radius-lg) 0 0; max-height: 88vh; }
 }
+/* Six nav labels only fit at 375px with a smaller label size. */
+@media (max-width: 400px) {
+  .bottom-nav a { font-size: 10px; }
+}
+@media (min-width: 769px) {
+  .player-card-stats { grid-template-columns: repeat(4, 1fr); }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .view.active { animation: none; }
@@ -530,6 +549,37 @@ html.dark .bottom-nav a.on { color: var(--green); }
 .note { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
 .lbl { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
 .lbl.mtop { margin-top: 16px; }
+
+/* ---------- Account ---------- */
+.account-card { padding: 20px; max-width: 560px; }
+.account-avatar {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--green); color: #fff;
+  display: grid; place-items: center;
+  font-family: var(--font-head); font-size: 24px; font-weight: 700; flex-shrink: 0; overflow: hidden;
+}
+.account-avatar svg { width: 46px; height: 46px; }
+.account-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.account-head h2 { font-size: 20px; }
+.auth-err { color: var(--red); font-size: 13.5px; font-weight: 600; margin-top: -8px; margin-bottom: 12px; }
+.player-card { padding: 20px; max-width: 680px; }
+.player-card-top { display: flex; align-items: center; gap: 14px; }
+.player-avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--green-soft); display: grid; place-items: center; flex-shrink: 0; overflow: hidden; }
+.player-avatar svg { width: 56px; height: 56px; }
+.player-card-top h2 { font-size: 20px; }
+.player-card-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
+.player-stat { background: var(--surface-2); border-radius: var(--radius-md); padding: 10px 12px; }
+.player-stat .ps-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+.player-stat .ps-value { font-family: var(--font-head); font-weight: 700; font-size: 17px; margin-top: 2px; }
+.avatar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+.avatar-pick {
+  aspect-ratio: 1; border-radius: var(--radius-md); border: 2px solid var(--line);
+  background: var(--surface); display: grid; place-items: center; cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.avatar-pick svg { width: 52px; height: 52px; }
+.avatar-pick.on { border-color: var(--green); background: var(--green-soft); }
+.avatar-pick .av-name { position: absolute; width: 1px; height: 1px; overflow: hidden; }
 
 /* ---------- Settings rows ---------- */
 .set-card { padding: 20px; }
@@ -675,8 +725,21 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
 
   <!-- ================= DASHBOARD ================= -->
   <section class="view" id="view-home">
+    <div class="card" id="homeAccountCard" style="padding: 20px; margin-bottom: 16px;">
+      <div class="account-head" style="margin-bottom: 8px;">
+        <span class="account-avatar" id="homeAccountAvatar">?</span>
+        <div>
+          <h2 id="homeAccountName">Guest</h2>
+          <p class="note" id="homeAccountSub">Your records are saved on this device.</p>
+        </div>
+      </div>
+      <div class="toolbar-row">
+        <a class="btn ghost small" href="#account" id="homeAccountBtn" data-i18n="My account">My account</a>
+      </div>
+    </div>
     <div class="hero">
       <div class="hero-balance">
+        <span class="bank-shine" aria-hidden="true"></span>
         <div class="bank-top">
           <span class="hero-logo"><img src="logo-green-tile.png" alt=""></span>
           <span class="bank-brand">NES Finance</span>
@@ -691,7 +754,7 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
           <p class="hero-amount num" id="heroBalance">0 Ks</p>
         </div>
         <div class="bank-bottom">
-          <div><span class="bank-small-label" data-i18n="CARD HOLDER">CARD HOLDER</span><span class="bank-name">THIT SAR</span></div>
+          <div><span class="bank-small-label" data-i18n="CARD HOLDER">CARD HOLDER</span><span class="bank-name" id="bankCardHolder">GUEST</span></div>
           <div><span class="bank-small-label" data-i18n="MEMBER SINCE">MEMBER SINCE</span><span class="bank-name num">12/2026</span></div>
         </div>
       </div>
@@ -882,6 +945,15 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
     </div>
   </section>
 
+  <!-- ================= ACCOUNT ================= -->
+  <section class="view" id="view-account">
+    <div class="view-head">
+      <h1 data-i18n="My account">My account</h1>
+      <p data-i18n="Your Finance records live on this device, under your account.">Your Finance records live on this device, under your account.</p>
+    </div>
+    <div id="accountBody"></div>
+  </section>
+
   <!-- ================= SETTINGS ================= -->
   <section class="view" id="view-settings">
     <div class="view-head">
@@ -912,14 +984,21 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
       </div>
       <div class="set-row">
         <div class="set-main">
+          <p class="set-title" data-i18n="My account">My account</p>
+          <p class="set-sub" id="settingsAccountSub"></p>
+        </div>
+        <a class="btn ghost small" href="#account" data-i18n="Open account">Open account</a>
+      </div>
+      <div class="set-row">
+        <div class="set-main">
           <p class="set-title" data-i18n="Your data stays on this device">Your data stays on this device</p>
-          <p class="set-sub" data-i18n="Transactions are saved in this browser only. Nothing is sent to a server, and there is no account.">Transactions are saved in this browser only. Nothing is sent to a server, and there is no account.</p>
+          <p class="set-sub" data-i18n="Transactions and your account are saved in this browser only. Nothing is sent to a server.">Transactions and your account are saved in this browser only. Nothing is sent to a server.</p>
         </div>
       </div>
       <div class="set-row">
         <div class="set-main">
           <p class="set-title" data-i18n="Clear all data">Clear all data</p>
-          <p class="set-sub" data-i18n="Delete every transaction, budget and coffee record from this device. This cannot be undone.">Delete every transaction, budget and coffee record from this device. This cannot be undone.</p>
+          <p class="set-sub" data-i18n="Delete every transaction, budget, coffee record and account from this device. This cannot be undone.">Delete every transaction, budget, coffee record and account from this device. This cannot be undone.</p>
         </div>
         <button class="btn danger small" type="button" id="clearDataBtn" data-i18n="Clear data">Clear data</button>
       </div>
@@ -934,30 +1013,32 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
   <section class="view" id="view-terms">
     <div class="view-head">
       <h1>Terms and Conditions</h1>
-      <p>Last updated: 9 December 2026. Version 1.0.</p>
+      <p>Last updated: 10 December 2026. Version 1.1.</p>
     </div>
     <div class="card form-card terms-doc" style="max-width: 720px;" data-no-i18n>
       <h2>1. Acceptance of these terms</h2>
       <p>By using NES Finance, you agree to these Terms and Conditions. If you do not agree, do not use the app. These terms apply to the NES Finance web app and to every feature inside it.</p>
       <h2>2. What NES Finance is</h2>
-      <p>NES Finance is a personal expense tracker for Myanmar kyat (MMK). It lets you log expenses and income, set budgets, import transaction files from Excel, CSV, and KBZPay statements, and export your data. The app runs fully in your web browser. There is no account, no sign-in, and no server that stores your data.</p>
-      <h2>3. Your responsibilities</h2>
-      <p>You are responsible for the amounts, dates, and files you enter or import. Check imported rows before you save them, because the app cannot know whether a file is correct. You are responsible for having the right to use any file you import, including bank and payment statements. Do not use the app to record anything unlawful.</p>
-      <h2>4. Your data stays on your device</h2>
-      <p>Transactions, budgets, and coffee records are saved in your browser on this device only, using local storage and IndexedDB. Nothing is sent to a server. If you clear your browser data, uninstall the browser, or switch devices, your records are gone unless you exported them first. Export your data regularly if it matters to you.</p>
-      <h2>5. Imported files</h2>
+      <p>NES Finance is a personal expense tracker for Myanmar kyat (MMK). It lets you log expenses and income, set budgets, import transaction files from Excel, CSV, and KBZPay statements, and export your data. You can create a device-local account to keep your records, or use it as a guest. The app runs fully in your web browser. There is no server that stores your data.</p>
+      <h2>3. Your account</h2>
+      <p>Your account lives only on this device. Your name, phone or email, and a scrambled form of your password are stored in your browser. The password itself is never stored. If you clear your browser data or switch devices, your account and records are gone. Your account is a convenience for this device, not bank-grade security, so do not reuse a password you use elsewhere.</p>
+      <h2>4. Your responsibilities</h2>
+      <p>You are responsible for your account details and the amounts, dates, and files you enter or import. Check imported rows before you save them, because the app cannot know whether a file is correct. You are responsible for having the right to use any file you import, including bank and payment statements. Do not share your password with anyone. Do not use the app to record anything unlawful.</p>
+      <h2>5. Your data stays on your device</h2>
+      <p>Transactions, budgets, coffee records, and your account are saved in your browser on this device only, using local storage and IndexedDB. Nothing is sent to a server. If you clear your browser data, uninstall the browser, or switch devices, your records are gone unless you exported them first. Export your data regularly if it matters to you.</p>
+      <h2>6. Imported files</h2>
       <p>Files you upload are read in your browser only. Excel and CSV files are parsed on your device. KBZPay PDF statements are read with a text extractor that runs in your browser. The app shows every parsed row for review before saving, and it skips rows that look like duplicates. Parsing is best effort: a statement in an unexpected layout may parse partly or not at all. Always review the preview before importing.</p>
-      <h2>6. Money and accuracy</h2>
+      <h2>7. Money and accuracy</h2>
       <p>All amounts are in Myanmar kyat (MMK) only. NES Finance is a tracking tool, not a bank, a payment service, or financial advice. Totals, budgets, and balances are calculated from the records you enter, so they are only as correct as your records. Do not rely on the app as your only record for tax, business, or legal purposes.</p>
-      <h2>7. Intellectual property</h2>
+      <h2>8. Intellectual property</h2>
       <p>The NES Finance name, logo, design, and code belong to HEZ Lab. You may use the app for your own personal tracking. You may not copy, resell, or rebrand the app or its logo without permission.</p>
-      <h2>8. Availability and changes</h2>
+      <h2>9. Availability and changes</h2>
       <p>The app is provided as is, without any promise that it will always be available or free of errors. Features may change, and these terms may be updated. When the terms change, the version number changes and you will be asked to agree again.</p>
-      <h2>9. Limitation of liability</h2>
+      <h2>10. Limitation of liability</h2>
       <p>To the fullest extent allowed by law, HEZ Lab is not liable for any loss caused by using the app, including lost records, wrong totals from wrong entries, or problems with imported files. Your records are your responsibility.</p>
-      <h2>10. Governing law</h2>
+      <h2>11. Governing law</h2>
       <p>These terms are governed by the laws of Myanmar. Any dispute about the app will be handled under Myanmar law.</p>
-      <h2>11. Contact</h2>
+      <h2>12. Contact</h2>
       <p>Questions about these terms: email <a href="mailto:hezlabdev@gmail.com">hezlabdev@gmail.com</a> or message us on Telegram at <a href="https://t.me/henzofflimits" target="_blank" rel="noopener">t.me/henzofflimits</a>.</p>
     </div>
   </section>
@@ -1130,6 +1211,7 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
     <a href="#transactions" data-nav="transactions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-i18n="Transactions">Transactions</span></a>
     <a href="#add" data-nav="add" class="nav-add"><span class="nav-add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span data-i18n="Add">Add</span></a>
     <a href="#import" data-nav="import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg><span data-i18n="Import">Import</span></a>
+    <a href="#account" data-nav="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-3.8 3.9-6 8-6s7.2 2.2 8 6"/></svg><span data-i18n="Account">Account</span></a>
     <a href="#settings" data-nav="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-i18n="Settings">Settings</span></a>
   </div>
 </nav>
@@ -1178,15 +1260,19 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
 <script>
 'use strict';
 /* ================================================================
-   NES Finance v1.0.0 - single-file MMK expense tracker.
+   NES Finance v1.0.2 - single-file MMK expense tracker.
    Table of contents (deep modules, one rule lives in one place):
    - Core: constants, helpers, settings, language, theme, toast,
      router, boot screen, Terms gate, What's New, maintenance timer.
    - Icons: one matching SVG icon set (category + UI icons).
    - Store: IndexedDB (nes-finance-db) with a localStorage fallback
      when IndexedDB is unavailable or never opens.
+   - Avatars: 8 animal faces, same set as NES:Sudoku.
+   - Account: on-device accounts, same system as NES:Sudoku.
+     Every transaction and coffee carries the account id.
    - Dashboard: hero balance, KPIs, budget card, category donut
      and bars, recent transactions.
+   - CardTilt: bank card 3D tilt on drag, spring back on release.
    - Transactions: search, filters, list, edit and delete.
    - Add: expense and income form, category picker, save.
    - Import: Excel and CSV via SheetJS, KBZPay Excel/CSV/PDF via
@@ -1200,11 +1286,18 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
 const Core = (() => {
 /* Version rule: bump the version on every deployment. Patch number for fixes, minor number for new features. */
 /* Rule for future updates: add a new WHATS_NEW entry and bump APP_VERSION, the dialog appears by itself after the update. */
-const APP_VERSION = '1.0.1';
-const TERMS_VERSION = '1.0';
+const APP_VERSION = '1.0.2';
+const TERMS_VERSION = '1.1';
 /* Maintenance mode: set MAINTENANCE = true and deploy to show maintenance during an update, then deploy the new version with MAINTENANCE = false to go live. */
-const MAINTENANCE = false;
+const MAINTENANCE = true;
 const WHATS_NEW = {
+  '1.0.2': [
+    'Accounts are here: sign up or sign in on this device, each account keeps its own transactions and coffees.',
+    'The bank card now shows your account name as the card holder. Guests see GUEST.',
+    'The bank card tilts in 3D as you drag it, with a shine that follows your finger.',
+    'Choose an avatar for your account, from Fox to Bird.',
+    'Clear all data now deletes every account too.'
+  ],
   '1.0.1': [
     'Balance card redesigned as a bank card: chip, card number, card holder, and member since.',
     'Lofi player added to the maintenance screen: 3 free lofi tracks while you wait.'
@@ -1219,6 +1312,7 @@ const WHATS_NEW = {
 };
 /* Patch Notes dates, one per version in WHATS_NEW. Newest version is listed first in the Patch Notes view. */
 const PATCH_DATES = {
+  '1.0.2': '10 Dec 2026',
   '1.0.1': '10 Dec 2026',
   '1.0.0': '9 Dec 2026'
 };
@@ -1318,9 +1412,7 @@ const I18N_EN = {
   'Download all transactions as a .csv file.': 'Download all transactions as a .csv file.',
   'Download .csv': 'Download .csv', 'Monthly budget': 'Monthly budget', 'Set budget': 'Set budget',
   'Your data stays on this device': 'Your data stays on this device',
-  'Transactions are saved in this browser only. Nothing is sent to a server, and there is no account.': 'Transactions are saved in this browser only. Nothing is sent to a server, and there is no account.',
   'Clear all data': 'Clear all data',
-  'Delete every transaction, budget and coffee record from this device. This cannot be undone.': 'Delete every transaction, budget and coffee record from this device. This cannot be undone.',
   'Clear data': 'Clear data', 'About': 'About',
   'Contact us': 'Contact us', 'Ask us anything, we will get back to you.': 'Ask us anything, we will get back to you.',
   'Your name (optional)': 'Your name (optional)', 'Your question': 'Your question',
@@ -1344,6 +1436,26 @@ const I18N_EN = {
   'Patch Notes': 'Patch Notes', 'Every version of NES Finance, newest first.': 'Every version of NES Finance, newest first.',
   'Lofi while you wait': 'Lofi while you wait', 'Music unavailable right now': 'Music unavailable right now',
   'MEMBER': 'MEMBER', 'CARD HOLDER': 'CARD HOLDER', 'MEMBER SINCE': 'MEMBER SINCE',
+  'Account': 'Account', 'My account': 'My account', 'Open account': 'Open account',
+  'Your Finance records live on this device, under your account.': 'Your Finance records live on this device, under your account.',
+  'Your records are saved on this device.': 'Your records are saved on this device.',
+  'Transactions and your account are saved in this browser only. Nothing is sent to a server.': 'Transactions and your account are saved in this browser only. Nothing is sent to a server.',
+  'Delete every transaction, budget, coffee record and account from this device. This cannot be undone.': 'Delete every transaction, budget, coffee record and account from this device. This cannot be undone.',
+  'Create an account': 'Create an account', 'Sign in': 'Sign in', 'Sign up': 'Sign up', 'Sign out': 'Sign out',
+  'Name': 'Name', 'Phone or email': 'Phone or email', 'Password': 'Password',
+  'Already have an account? Sign in': 'Already have an account? Sign in', 'No account yet? Sign up': 'No account yet? Sign up',
+  'Please enter your name.': 'Please enter your name.', 'Please enter your phone or email.': 'Please enter your phone or email.',
+  'Password must be at least 4 characters.': 'Password must be at least 4 characters.',
+  'An account with this phone or email already exists.': 'An account with this phone or email already exists.',
+  'No account found for this phone or email.': 'No account found for this phone or email.',
+  'Wrong password.': 'Wrong password.',
+  'Account created. Welcome.': 'Account created. Welcome.', 'Welcome back.': 'Welcome back.', 'Signed out.': 'Signed out.',
+  'Guest': 'Guest', 'Signed in as': 'Signed in as',
+  'Playing as guest. Create an account to keep records under your name.': 'Playing as guest. Create an account to keep records under your name.',
+  'This account lives only on this device. Sign up again on another phone to use it there.': 'This account lives only on this device. Sign up again on another phone to use it there.',
+  'Choose your avatar': 'Choose your avatar',
+  'Fox': 'Fox', 'Panda': 'Panda', 'Cat': 'Cat', 'Owl': 'Owl', 'Rabbit': 'Rabbit', 'Tiger': 'Tiger', 'Frog': 'Frog', 'Bird': 'Bird',
+  'Total transactions': 'Total transactions', 'Total income': 'Total income', 'Total spent': 'Total spent', 'Current balance': 'Current balance',
   'Before you use NES Finance, please read and agree to the terms.': 'Before you use NES Finance, please read and agree to the terms.',
   'The app runs fully on your device.': 'The app runs fully on your device.',
   'Your records stay on this device, nothing is sent to a server.': 'Your records stay on this device, nothing is sent to a server.',
@@ -1428,9 +1540,7 @@ const I18N_MY = {
   'Download all transactions as a .csv file.': 'ငွေစာရင်းအားလုံးကို .csv ဖိုင်အဖြစ် ဒေါင်းလုဒ်လုပ်ပါ။',
   'Download .csv': '.csv ဒေါင်းလုဒ်', 'Monthly budget': 'လစဉ် ဘတ်ဂျက်', 'Set budget': 'ဘတ်ဂျက် သတ်မှတ်မယ်',
   'Your data stays on this device': 'သင့်ဒေတာက ဒီစက်ပေါ်မှာပဲ ရှိပါတယ်',
-  'Transactions are saved in this browser only. Nothing is sent to a server, and there is no account.': 'ငွေစာရင်းတွေကို ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။ ဆာဗာကို ဘာမှမပို့ပါဘူး၊ အကောင့်လည်း မရှိပါဘူး။',
   'Clear all data': 'ဒေတာ အားလုံး ရှင်းမယ်',
-  'Delete every transaction, budget and coffee record from this device. This cannot be undone.': 'ဒီစက်ပေါ်က ငွေစာရင်း၊ ဘတ်ဂျက်နဲ့ ကော်ဖီမှတ်တမ်းအားလုံးကို ဖျက်ပါမယ်။ ပြန်ပြင်လို့ မရပါဘူး။',
   'Clear data': 'ဒေတာ ရှင်းမယ်', 'About': 'အကြောင်း',
   'Contact us': 'ဆက်သွယ်ရန်', 'Ask us anything, we will get back to you.': 'ဘာမဆို မေးနိုင်ပါတယ်၊ ပြန်ဖြေပေးပါမယ်။',
   'Your name (optional)': 'သင့်နာမည် (မထည့်လည်းရ)', 'Your question': 'သင့်မေးခွန်း',
@@ -1454,6 +1564,26 @@ const I18N_MY = {
   'Patch Notes': 'ဗားရှင်းမှတ်တမ်းများ', 'Every version of NES Finance, newest first.': 'NES Finance ရဲ့ ဗားရှင်းတိုင်း၊ အသစ်ဆုံးက အရင်ဆုံး။',
   'Lofi while you wait': 'စောင့်နေစဉ် Lofi နားထောင်ပါ', 'Music unavailable right now': 'အခုသီချင်း မရနိုင်သေးပါ',
   'MEMBER': 'အဖွဲ့ဝင်', 'CARD HOLDER': 'ကတ်ပိုင်ရှင်', 'MEMBER SINCE': 'အဖွဲ့ဝင်ဖြစ်သည်မှာ',
+  'Account': 'အကောင့်', 'My account': 'ကိုယ့်အကောင့်', 'Open account': 'အကောင့်ကို ကြည့်မယ်',
+  'Your Finance records live on this device, under your account.': 'သင့်ရဲ့ Finance မှတ်တမ်းတွေက ဒီစက်ပေါ်မှာ၊ သင့်အကောင့်အောက်မှာ ရှိပါတယ်။',
+  'Your records are saved on this device.': 'သင့်မှတ်တမ်းတွေက ဒီစက်ပေါ်မှာ သိမ်းထားပါတယ်။',
+  'Transactions and your account are saved in this browser only. Nothing is sent to a server.': 'ငွေစာရင်းတွေနဲ့ သင့်အကောင့်ကို ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။ ဆာဗာကို ဘာမှမပို့ပါဘူး။',
+  'Delete every transaction, budget, coffee record and account from this device. This cannot be undone.': 'ဒီစက်ပေါ်က ငွေစာရင်း၊ ဘတ်ဂျက်၊ ကော်ဖီမှတ်တမ်းနဲ့ အကောင့်အားလုံးကို ဖျက်ပါမယ်။ ပြန်ပြင်လို့ မရပါဘူး။',
+  'Create an account': 'အကောင့် ဖွင့်မယ်', 'Sign in': 'အကောင့် ဝင်မယ်', 'Sign up': 'အကောင့် ဖွင့်မယ်', 'Sign out': 'အကောင့် ထွက်မယ်',
+  'Name': 'နာမည်', 'Phone or email': 'ဖုန်း ဒါမှမဟုတ် အီးမေးလ်', 'Password': 'စကားဝှက်',
+  'Already have an account? Sign in': 'အကောင့် ရှိပြီးသားလား? အကောင့် ဝင်မယ်', 'No account yet? Sign up': 'အကောင့် မရှိသေးဘူးလား? အကောင့် ဖွင့်မယ်',
+  'Please enter your name.': 'နာမည် ထည့်ပေးပါ။', 'Please enter your phone or email.': 'ဖုန်း ဒါမှမဟုတ် အီးမေးလ် ထည့်ပေးပါ။',
+  'Password must be at least 4 characters.': 'စကားဝှက်က အနည်းဆုံး ၄ လုံး ရှိရပါမယ်။',
+  'An account with this phone or email already exists.': 'ဒီဖုန်း ဒါမှမဟုတ် အီးမေးလ်နဲ့ အကောင့် ရှိပြီးသားပါ။',
+  'No account found for this phone or email.': 'ဒီဖုန်း ဒါမှမဟုတ် အီးမေးလ်နဲ့ အကောင့် မတွေ့ပါဘူး။',
+  'Wrong password.': 'စကားဝှက် မှားနေပါတယ်။',
+  'Account created. Welcome.': 'အကောင့် ဖွင့်ပြီးပါပြီ။ ကြိုဆိုပါတယ်။', 'Welcome back.': 'ပြန်လာတာ ကြိုဆိုပါတယ်။', 'Signed out.': 'အကောင့် ထွက်ပြီးပါပြီ။',
+  'Guest': 'ဧည့်သည်', 'Signed in as': 'အကောင့် ဝင်ထားသည်',
+  'Playing as guest. Create an account to keep records under your name.': 'ဧည့်သည်အဖြစ် သုံးနေပါတယ်။ သင့်နာမည်နဲ့ မှတ်တမ်းတွေ သိမ်းဖို့ အကောင့် ဖွင့်ပါ။',
+  'This account lives only on this device. Sign up again on another phone to use it there.': 'ဒီအကောင့်က ဒီစက်ပေါ်မှာပဲ ရှိပါတယ်။ တခြားဖုန်းမှာ သုံးချင်ရင် အဲဒီဖုန်းမှာ အကောင့် ပြန်ဖွင့်ပါ။',
+  'Choose your avatar': 'ကိုယ့် avatar ရွေးပါ',
+  'Fox': 'မြေခွေး', 'Panda': 'ပန်ဒါ', 'Cat': 'ကြောင်', 'Owl': 'ဇီးကွက်', 'Rabbit': 'ယုန်', 'Tiger': 'ကျား', 'Frog': 'ဖား', 'Bird': 'ငှက်',
+  'Total transactions': 'ငွေစာရင်း စုစုပေါင်း', 'Total income': 'ဝင်ငွေ စုစုပေါင်း', 'Total spent': 'သုံးငွေ စုစုပေါင်း', 'Current balance': 'လက်ရှိ လက်ကျန်ငွေ',
   'Before you use NES Finance, please read and agree to the terms.': 'NES Finance ကို မသုံးခင် စည်းမျဉ်းများကို ဖတ်ပြီး သဘောတူပေးပါ။',
   'The app runs fully on your device.': 'အက်ပ်က သင့်စက်ပေါ်မှာ အပြည့်အဝ အလုပ်လုပ်ပါတယ်။',
   'Your records stay on this device, nothing is sent to a server.': 'သင့်မှတ်တမ်းတွေက ဒီစက်ပေါ်မှာပဲ ရှိပါတယ်၊ ဆာဗာကို ဘာမှမပို့ပါဘူး။',
@@ -1547,7 +1677,7 @@ function toast(msg) {
 }
 
 /* ---------------- Router ---------------- */
-const ROUTES = ['home', 'transactions', 'add', 'import', 'budget', 'settings', 'terms', 'cookies', 'contact', 'coffee', 'patchnotes'];
+const ROUTES = ['home', 'transactions', 'add', 'import', 'account', 'budget', 'settings', 'terms', 'cookies', 'contact', 'coffee', 'patchnotes'];
 let currentRoute = 'home';
 function route() {
   const hash = (location.hash || '#home').replace(/^#/, '');
@@ -1562,6 +1692,7 @@ function route() {
   if (name === 'settings') Settings.render();
   if (name === 'coffee') Coffee.renderList();
   if (name === 'patchnotes') renderPatchNotes();
+  if (name === 'account') Account.render();
 }
 
 /* ---------------- Loading screen ---------------- */
@@ -1747,11 +1878,18 @@ const Icons = (() => {
 /* ---------------- Store: IndexedDB with localStorage fallback ---------------- */
 const Store = (() => {
   const DB_NAME = 'nes-finance-db';
+  const DB_VERSION = 2;
   const LS_TX = 'nes_finance_tx';
   const LS_COFFEE = 'nes_finance_coffees';
+  const LS_ACCOUNTS = 'nes_finance_accounts';
   let db = null, useLS = false, ready = false;
   let readyResolve;
   const readyPromise = new Promise(r => { readyResolve = r; });
+  function lsKey(storeName) {
+    if (storeName === 'accounts') return LS_ACCOUNTS;
+    if (storeName === 'coffees') return LS_COFFEE;
+    return LS_TX;
+  }
   function lsGet(key) {
     try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { return []; }
   }
@@ -1765,11 +1903,12 @@ const Store = (() => {
       if (!opened) { useLS = true; ready = true; readyResolve(); }
     }, 1500);
     let req;
-    try { req = indexedDB.open(DB_NAME, 1); } catch (e) { clearTimeout(timer); useLS = true; ready = true; readyResolve(); return readyPromise; }
+    try { req = indexedDB.open(DB_NAME, DB_VERSION); } catch (e) { clearTimeout(timer); useLS = true; ready = true; readyResolve(); return readyPromise; }
     req.onupgradeneeded = () => {
       const d = req.result;
       if (!d.objectStoreNames.contains('transactions')) d.createObjectStore('transactions', { keyPath: 'id' });
       if (!d.objectStoreNames.contains('coffees')) d.createObjectStore('coffees', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('accounts')) d.createObjectStore('accounts', { keyPath: 'id' });
     };
     req.onsuccess = () => { opened = true; clearTimeout(timer); db = req.result; ready = true; readyResolve(); };
     req.onerror = () => { opened = true; clearTimeout(timer); useLS = true; ready = true; readyResolve(); };
@@ -1788,50 +1927,318 @@ const Store = (() => {
   }
   async function getAll(storeName) {
     await readyPromise;
-    if (useLS) return storeName === 'transactions' ? lsGet(LS_TX) : lsGet(LS_COFFEE);
+    if (useLS) return lsGet(lsKey(storeName));
     try { return (await idbOp(storeName, 'readonly', st => st.getAll())) || []; }
-    catch (e) { return storeName === 'transactions' ? lsGet(LS_TX) : lsGet(LS_COFFEE); }
+    catch (e) { return lsGet(lsKey(storeName)); }
+  }
+  async function get(storeName, id) {
+    await readyPromise;
+    if (useLS) return lsGet(lsKey(storeName)).find(x => x.id === id) || null;
+    try { return (await idbOp(storeName, 'readonly', st => st.get(id))) || null; }
+    catch (e) { return lsGet(lsKey(storeName)).find(x => x.id === id) || null; }
   }
   async function put(storeName, item) {
     await readyPromise;
     if (useLS) {
-      const arr = storeName === 'transactions' ? lsGet(LS_TX) : lsGet(LS_COFFEE);
+      const arr = lsGet(lsKey(storeName));
       const i = arr.findIndex(x => x.id === item.id);
       if (i >= 0) arr[i] = item; else arr.push(item);
-      lsSet(storeName === 'transactions' ? LS_TX : LS_COFFEE, arr);
+      lsSet(lsKey(storeName), arr);
       return;
     }
     try { await idbOp(storeName, 'readwrite', st => st.put(item)); }
     catch (e) {
-      const arr = storeName === 'transactions' ? lsGet(LS_TX) : lsGet(LS_COFFEE);
+      const arr = lsGet(lsKey(storeName));
       const i = arr.findIndex(x => x.id === item.id);
       if (i >= 0) arr[i] = item; else arr.push(item);
-      lsSet(storeName === 'transactions' ? LS_TX : LS_COFFEE, arr);
+      lsSet(lsKey(storeName), arr);
     }
   }
   async function remove(storeName, id) {
     await readyPromise;
     if (useLS) {
-      const key = storeName === 'transactions' ? LS_TX : LS_COFFEE;
+      const key = lsKey(storeName);
       lsSet(key, lsGet(key).filter(x => x.id !== id));
       return;
     }
     try { await idbOp(storeName, 'readwrite', st => st.delete(id)); }
     catch (e) {
-      const key = storeName === 'transactions' ? LS_TX : LS_COFFEE;
+      const key = lsKey(storeName);
       lsSet(key, lsGet(key).filter(x => x.id !== id));
     }
   }
   async function clearAll() {
     await readyPromise;
-    if (useLS) { lsSet(LS_TX, []); lsSet(LS_COFFEE, []); return; }
+    if (useLS) { lsSet(LS_TX, []); lsSet(LS_COFFEE, []); lsSet(LS_ACCOUNTS, []); return; }
     try { await idbOp('transactions', 'readwrite', st => st.clear()); } catch (e) {}
     try { await idbOp('coffees', 'readwrite', st => st.clear()); } catch (e) {}
-    lsSet(LS_TX, []); lsSet(LS_COFFEE, []);
+    try { await idbOp('accounts', 'readwrite', st => st.clear()); } catch (e) {}
+    lsSet(LS_TX, []); lsSet(LS_COFFEE, []); lsSet(LS_ACCOUNTS, []);
   }
-  return { init, ready: () => readyPromise, getAll, put, remove, clearAll, usingFallback: () => useLS };
+  return { init, ready: () => readyPromise, getAll, get, put, remove, clearAll, usingFallback: () => useLS };
 })();
 
+/* ---------------- Avatars: 8 animal faces, same set as NES:Sudoku ---------------- */
+const Avatars = (() => {
+  const wrap = inner => '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">' + inner + '</svg>';
+  const fox = wrap(
+    '<path d="M10 16L6 4l12 6z" fill="#e07b39"/><path d="M38 16l4-12-12 6z" fill="#e07b39"/>' +
+    '<path d="M10 15l-2-7 7 4z" fill="#f6c9a8"/><path d="M38 15l2-7-7 4z" fill="#f6c9a8"/>' +
+    '<circle cx="24" cy="27" r="15" fill="#e07b39"/>' +
+    '<ellipse cx="24" cy="34" rx="8" ry="6" fill="#fff"/>' +
+    '<circle cx="18" cy="25" r="2.2" fill="#2b2118"/><circle cx="30" cy="25" r="2.2" fill="#2b2118"/>' +
+    '<path d="M22 32h4l-2 3.4z" fill="#2b2118"/>'
+  );
+  const panda = wrap(
+    '<circle cx="12" cy="11" r="6" fill="#2b2118"/><circle cx="36" cy="11" r="6" fill="#2b2118"/>' +
+    '<circle cx="24" cy="27" r="15" fill="#fff" stroke="#e5e0f1"/>' +
+    '<ellipse cx="17" cy="25" rx="4" ry="5.5" fill="#2b2118" transform="rotate(-15 17 25)"/>' +
+    '<ellipse cx="31" cy="25" rx="4" ry="5.5" fill="#2b2118" transform="rotate(15 31 25)"/>' +
+    '<circle cx="17.5" cy="24" r="1.8" fill="#fff"/><circle cx="30.5" cy="24" r="1.8" fill="#fff"/>' +
+    '<ellipse cx="24" cy="33" rx="3" ry="2.2" fill="#2b2118"/>' +
+    '<path d="M24 35v2.5M20.5 38.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8" stroke="#2b2118" stroke-width="1.6" stroke-linecap="round"/>'
+  );
+  const cat = wrap(
+    '<path d="M11 18L8 5l12 7z" fill="#8a7f9e"/><path d="M37 18l3-13-12 7z" fill="#8a7f9e"/>' +
+    '<path d="M11.5 16.5L9.8 8.5l6 4z" fill="#f6c9d8"/><path d="M36.5 16.5l1.7-8-6 4z" fill="#f6c9d8"/>' +
+    '<circle cx="24" cy="27" r="15" fill="#8a7f9e"/>' +
+    '<circle cx="18" cy="25" r="2.2" fill="#2b2118"/><circle cx="30" cy="25" r="2.2" fill="#2b2118"/>' +
+    '<path d="M22 31h4l-2 2.6z" fill="#e58aa5"/>' +
+    '<path d="M8 27h7M9 32l6-2M33 25h7M33 30l6 2" stroke="#cfc6e6" stroke-width="1.4" stroke-linecap="round"/>'
+  );
+  const owl = wrap(
+    '<path d="M11 14L7 4l9 6z" fill="#8b5e34"/><path d="M37 14l4-10-9 6z" fill="#8b5e34"/>' +
+    '<circle cx="24" cy="27" r="15" fill="#8b5e34"/>' +
+    '<circle cx="17.5" cy="25" r="6" fill="#fff"/><circle cx="30.5" cy="25" r="6" fill="#fff"/>' +
+    '<circle cx="17.5" cy="25" r="2.6" fill="#2b2118"/><circle cx="30.5" cy="25" r="2.6" fill="#2b2118"/>' +
+    '<path d="M24 29l-3.4 4h6.8z" fill="#f59e0b"/>' +
+    '<path d="M18 37c2 1.6 4 2.4 6 2.4s4-.8 6-2.4" stroke="#5b3a1a" stroke-width="1.6" stroke-linecap="round" fill="none"/>'
+  );
+  const rabbit = wrap(
+    '<ellipse cx="17" cy="11" rx="4.5" ry="10" fill="#b9b3c9"/><ellipse cx="31" cy="11" rx="4.5" ry="10" fill="#b9b3c9"/>' +
+    '<ellipse cx="17" cy="12" rx="2" ry="6.5" fill="#f6c9d8"/><ellipse cx="31" cy="12" rx="2" ry="6.5" fill="#f6c9d8"/>' +
+    '<circle cx="24" cy="29" r="14" fill="#cfc9dd"/>' +
+    '<circle cx="18.5" cy="27" r="2.2" fill="#2b2118"/><circle cx="29.5" cy="27" r="2.2" fill="#2b2118"/>' +
+    '<path d="M22 32h4l-2 2.6z" fill="#e58aa5"/>' +
+    '<path d="M22 35h4v3a2 2 0 0 1-4 0z" fill="#fff" stroke="#b9b3c9"/>'
+  );
+  const tiger = wrap(
+    '<path d="M11 18L8 5l12 7z" fill="#e07b39"/><path d="M37 18l3-13-12 7z" fill="#e07b39"/>' +
+    '<circle cx="24" cy="27" r="15" fill="#f59e0b"/>' +
+    '<path d="M14 18l4 1.5M34 18l-4 1.5M13 25h4M31 25h4M15 14l3 2M30 14l-3 2" stroke="#2b2118" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<ellipse cx="24" cy="34" rx="8" ry="6" fill="#fff"/>' +
+    '<circle cx="18" cy="26" r="2.2" fill="#2b2118"/><circle cx="30" cy="26" r="2.2" fill="#2b2118"/>' +
+    '<path d="M22 32h4l-2 3.4z" fill="#e58aa5"/>'
+  );
+  const frog = wrap(
+    '<circle cx="15" cy="13" r="6.5" fill="#22c55e"/><circle cx="33" cy="13" r="6.5" fill="#22c55e"/>' +
+    '<circle cx="15" cy="13" r="3" fill="#fff"/><circle cx="33" cy="13" r="3" fill="#fff"/>' +
+    '<circle cx="15" cy="13" r="1.6" fill="#2b2118"/><circle cx="33" cy="13" r="1.6" fill="#2b2118"/>' +
+    '<circle cx="24" cy="28" r="15" fill="#22c55e"/>' +
+    '<circle cx="14" cy="24" r="3.5" fill="#86efac" opacity="0.7"/><circle cx="34" cy="24" r="3.5" fill="#86efac" opacity="0.7"/>' +
+    '<path d="M16 32c2.5 2.6 5.2 3.8 8 3.8s5.5-1.2 8-3.8" stroke="#14532d" stroke-width="1.8" stroke-linecap="round" fill="none"/>'
+  );
+  const bird = wrap(
+    '<path d="M24 6c1.5-2.5 4-3.5 6-3-.5 2.5-2.5 4-5 4.5" fill="#f59e0b"/>' +
+    '<circle cx="24" cy="26" r="15" fill="#38bdf8"/>' +
+    '<path d="M15 18c2-2.5 5-4 9-4" stroke="#0284c7" stroke-width="1.6" stroke-linecap="round" fill="none"/>' +
+    '<circle cx="18.5" cy="24" r="2.4" fill="#2b2118"/><circle cx="29.5" cy="24" r="2.4" fill="#2b2118"/>' +
+    '<path d="M24 29l-4 2.5c1.2 2 2.6 3 4 3s2.8-1 4-3z" fill="#f59e0b"/>' +
+    '<path d="M12 38c3 2 6 3 12 3s9-1 12-3" stroke="#0284c7" stroke-width="1.6" stroke-linecap="round" fill="none"/>'
+  );
+  const ALL = { fox: fox, panda: panda, cat: cat, owl: owl, rabbit: rabbit, tiger: tiger, frog: frog, bird: bird };
+  const KEYS = ['fox', 'panda', 'cat', 'owl', 'rabbit', 'tiger', 'frog', 'bird'];
+  function svgFor(key) { return ALL[key] || ALL.fox; }
+  return { svgFor: svgFor, KEYS: KEYS };
+})();
+
+/* ---------------- Account: on-device accounts, same system as NES:Sudoku ---------------- */
+const Account = (() => {
+  const { $, t, uid } = Core;
+  const SESSION_KEY = 'nes_finance_session';
+  let current = null;
+  let formMode = 'signin';
+  function guestRecord() {
+    return { id: 'guest', name: '', contact: '', passHash: '', createdAt: '', avatar: 'fox' };
+  }
+  function normalize(acc) {
+    if (!acc) return guestRecord();
+    if (Avatars.KEYS.indexOf(acc.avatar) < 0) acc.avatar = 'fox';
+    return acc;
+  }
+  function normContact(s) { return String(s || '').trim().toLowerCase(); }
+  async function hashPassword(contact, password) {
+    const data = 'nes-finance:' + normContact(contact) + ':' + password;
+    if (window.crypto && window.crypto.subtle) {
+      const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(data));
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    let h1 = 0x811c9dc5, h2 = 0x01000193;
+    for (let i = 0; i < data.length; i++) { h1 = Math.imul(h1 ^ data.charCodeAt(i), 16777619); h2 = Math.imul(h2 ^ data.charCodeAt(i), 16777619) >>> 0; }
+    return 'fnv:' + (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16);
+  }
+  async function loadSession() {
+    let sessionId = null;
+    try { sessionId = localStorage.getItem(SESSION_KEY) || null; } catch (e) {}
+    if (sessionId) {
+      const acc = await Store.get('accounts', sessionId);
+      if (acc && acc.id !== 'guest') { current = normalize(acc); return; }
+    }
+    const guest = await Store.get('accounts', 'guest');
+    current = guest ? normalize(guest) : guestRecord();
+    if (!guest) await Store.put('accounts', current);
+  }
+  function get() { return current; }
+  function isGuest() { return !current || current.id === 'guest'; }
+  function accountId() { return current ? current.id : 'guest'; }
+  async function save() { if (current) await Store.put('accounts', current); }
+  async function setAvatar(key) {
+    if (!current || Avatars.KEYS.indexOf(key) < 0) return;
+    current.avatar = key;
+    await save();
+  }
+  /* One-time, idempotent: records saved before accounts existed get
+     accountId 'guest', so existing data stays visible under guest. */
+  async function migrateLegacy() {
+    const txs = await Store.getAll('transactions');
+    for (const x of txs) { if (!x.accountId) { x.accountId = 'guest'; await Store.put('transactions', x); } }
+    const coffees = await Store.getAll('coffees');
+    for (const c of coffees) { if (!c.accountId) { c.accountId = 'guest'; await Store.put('coffees', c); } }
+  }
+  async function stats() {
+    const list = (await Store.getAll('transactions')).filter(x => x.accountId === accountId());
+    const income = list.filter(x => x.type === 'income').reduce((a, x) => a + (Number(x.amount) || 0), 0);
+    const spent = list.filter(x => x.type === 'expense').reduce((a, x) => a + (Number(x.amount) || 0), 0);
+    return { count: list.length, income: income, spent: spent, balance: income - spent };
+  }
+  function renderHome() {
+    const av = $('#homeAccountAvatar'), nm = $('#homeAccountName'), sub = $('#homeAccountSub');
+    if (av && nm && sub) {
+      const guest = isGuest();
+      av.innerHTML = Avatars.svgFor((current && current.avatar) || 'fox');
+      nm.textContent = guest ? t('Guest') : current.name;
+      sub.textContent = guest ? t('Your records are saved on this device.') : t('Signed in as') + ' ' + current.contact;
+    }
+    const ssub = $('#settingsAccountSub');
+    if (ssub) ssub.textContent = current && !isGuest() ? (t('Signed in as') + ' ' + current.contact) : t('Guest');
+  }
+  let renderSeq = 0;
+  async function render() {
+    const body = $('#accountBody');
+    if (!body || !current) return;
+    /* Only the latest render wins: an older render that was waiting on
+       stats must not wipe a newer form the user is already typing in. */
+    const mySeq = ++renderSeq;
+    const guest = isGuest();
+    const st = await stats();
+    if (mySeq !== renderSeq) return;
+    /* Capture typed values here, after the await: a second render can
+       run while this one waits, and capturing early would restore
+       empty values over what the user just typed. */
+    const prev = {};
+    ['accName', 'accContact', 'accPass'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) prev[id] = el.value;
+    });
+    const profileHtml =
+      '<div class="card player-card">' +
+      '<div class="player-card-top"><span class="player-avatar">' + Avatars.svgFor(current.avatar || 'fox') + '</span>' +
+      '<div><h2>' + Core.esc(guest ? t('Guest') : current.name) + '</h2><p class="note">' + (guest ? Core.esc(t('Playing as guest. Create an account to keep records under your name.')) : Core.esc(t('Signed in as')) + ' ' + Core.esc(current.contact)) + '</p></div></div>' +
+      '<div class="player-card-stats">' +
+      '<div class="player-stat"><p class="ps-label">' + Core.esc(t('Total transactions')) + '</p><p class="ps-value num">' + st.count + '</p></div>' +
+      '<div class="player-stat"><p class="ps-label">' + Core.esc(t('Total income')) + '</p><p class="ps-value num">' + Core.esc(Core.fmtKs(st.income)) + '</p></div>' +
+      '<div class="player-stat"><p class="ps-label">' + Core.esc(t('Total spent')) + '</p><p class="ps-value num">' + Core.esc(Core.fmtKs(st.spent)) + '</p></div>' +
+      '<div class="player-stat"><p class="ps-label">' + Core.esc(t('Current balance')) + '</p><p class="ps-value num">' + Core.esc(Core.fmtKs(st.balance)) + '</p></div>' +
+      '</div>' +
+      '<div class="toolbar-row" style="margin-top: 16px;">' +
+      (guest ? '' : '<button class="btn ghost" type="button" id="accSignOutBtn">' + Core.esc(t('Sign out')) + '</button>') +
+      '<a class="btn" href="#transactions">' + Core.esc(t('Transactions')) + '</a></div>' +
+      '<p class="note" style="margin-top: 14px;">' + Core.esc(t('This account lives only on this device. Sign up again on another phone to use it there.')) + '</p>' +
+      '</div>' +
+      '<div class="section"><div class="section-head"><h2>' + Core.esc(t('Choose your avatar')) + '</h2></div>' +
+      '<div class="avatar-grid" id="avatarGrid">' +
+      Avatars.KEYS.map(k =>
+        '<button type="button" class="avatar-pick' + ((current.avatar || 'fox') === k ? ' on' : '') + '" data-avatar="' + k + '" aria-label="' + Core.esc(t(k.charAt(0).toUpperCase() + k.slice(1))) + '">' + Avatars.svgFor(k) + '<span class="av-name">' + Core.esc(t(k.charAt(0).toUpperCase() + k.slice(1))) + '</span></button>'
+      ).join('') +
+      '</div></div>';
+    if (guest) {
+      const isSignup = formMode === 'signup';
+      body.innerHTML =
+        '<div class="card account-card">' +
+        '<div class="account-head"><span class="account-avatar">?</span><div><h2>' + Core.esc(t(isSignup ? 'Create an account' : 'Sign in')) + '</h2>' +
+        '<p class="note">' + Core.esc(t('This account lives only on this device. Sign up again on another phone to use it there.')) + '</p></div></div>' +
+        '<div class="field"' + (isSignup ? '' : ' style="display:none;"') + '><label class="lbl" for="accName">' + Core.esc(t('Name')) + '</label>' +
+        '<input class="input" id="accName" type="text" autocomplete="name"></div>' +
+        '<div class="field"><label class="lbl" for="accContact">' + Core.esc(t('Phone or email')) + '</label>' +
+        '<input class="input" id="accContact" type="text" autocomplete="username" inputmode="email"></div>' +
+        '<div class="field"><label class="lbl" for="accPass">' + Core.esc(t('Password')) + '</label>' +
+        '<input class="input" id="accPass" type="password" autocomplete="' + (isSignup ? 'new-password' : 'current-password') + '"></div>' +
+        '<p class="auth-err hidden" id="accErr"></p>' +
+        '<div class="toolbar-row"><button class="btn" type="button" id="accSubmitBtn">' + Core.esc(t(isSignup ? 'Sign up' : 'Sign in')) + '</button>' +
+        '<button class="btn ghost" type="button" id="accSwitchBtn">' + Core.esc(t(isSignup ? 'Already have an account? Sign in' : 'No account yet? Sign up')) + '</button></div>' +
+        '<p class="note" style="margin-top: 14px;">' + Core.esc(t('Playing as guest. Create an account to keep records under your name.')) + '</p>' +
+        '</div>' + profileHtml;
+      if (prev.accName != null) { const el = $('#accName'); if (el) el.value = prev.accName; }
+      if (prev.accContact != null) { const el = $('#accContact'); if (el) el.value = prev.accContact; }
+      if (prev.accPass != null) { const el = $('#accPass'); if (el) el.value = prev.accPass; }
+      $('#accSwitchBtn').addEventListener('click', () => { formMode = isSignup ? 'signin' : 'signup'; render(); });
+      $('#accSubmitBtn').addEventListener('click', async () => {
+        const showErr = msg => { const el = $('#accErr'); if (!el) return; el.textContent = msg; el.classList.remove('hidden'); };
+        const errEl = $('#accErr');
+        if (errEl) errEl.classList.add('hidden');
+        const contact = normContact($('#accContact').value);
+        const password = $('#accPass').value;
+        const name = isSignup ? $('#accName').value.trim() : '';
+        if (isSignup && !name) { showErr(t('Please enter your name.')); return; }
+        if (!contact) { showErr(t('Please enter your phone or email.')); return; }
+        if (!password || password.length < 4) { showErr(t('Password must be at least 4 characters.')); return; }
+        try {
+          const all = await Store.getAll('accounts');
+          if (isSignup) {
+            if (all.some(a => a.id !== 'guest' && normContact(a.contact) === contact)) { showErr(t('An account with this phone or email already exists.')); return; }
+            const rec = { id: uid(), name: name, contact: contact, passHash: await hashPassword(contact, password), createdAt: Core.todayISO(), avatar: 'fox' };
+            await Store.put('accounts', rec);
+            current = rec;
+            try { localStorage.setItem(SESSION_KEY, rec.id); } catch (e) {}
+            Core.toast(t('Account created. Welcome.'));
+            await App.reload();
+            render();
+          } else {
+            const acc = all.find(a => a.id !== 'guest' && normContact(a.contact) === contact);
+            if (!acc) { showErr(t('No account found for this phone or email.')); return; }
+            if (acc.passHash !== await hashPassword(contact, password)) { showErr(t('Wrong password.')); return; }
+            current = normalize(acc);
+            try { localStorage.setItem(SESSION_KEY, acc.id); } catch (e) {}
+            Core.toast(t('Welcome back.'));
+            await App.reload();
+            render();
+          }
+        } catch (e) { showErr(t('Wrong password.')); }
+      });
+    } else {
+      body.innerHTML = profileHtml;
+      $('#accSignOutBtn').addEventListener('click', async () => {
+        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+        formMode = 'signin';
+        const guestRec = await Store.get('accounts', 'guest');
+        current = guestRec ? normalize(guestRec) : guestRecord();
+        if (!guestRec) await Store.put('accounts', current);
+        Core.toast(t('Signed out.'));
+        await App.reload();
+        render();
+      });
+    }
+    const ag = $('#avatarGrid');
+    if (ag) ag.addEventListener('click', async e => {
+      const b = e.target.closest('[data-avatar]');
+      if (!b) return;
+      await setAvatar(b.getAttribute('data-avatar'));
+      render();
+      App.reload();
+    });
+  }
+  return { loadSession, get, isGuest, accountId, save, setAvatar, migrateLegacy, render, renderHome };
+})();
 
 /* ---------------- Shared data: categories, methods ---------------- */
 const CATEGORIES = [
@@ -1914,6 +2321,11 @@ const Dashboard = (() => {
     setText('#heroBalance', fmtKs(balance));
     setText('#heroIncome', fmtKs(incomeMonth));
     setText('#heroSpent', fmtKs(spentMonth));
+    const holder = $('#bankCardHolder');
+    if (holder) {
+      const acc = Account.get();
+      holder.textContent = (acc && acc.id !== 'guest' && acc.name) ? acc.name.toUpperCase() : 'GUEST';
+    }
     setText('#kpiMonth', fmtKs(spentMonth));
     setText('#kpiWeek', fmtKs(spentWeek));
     setText('#kpiToday', fmtKs(spentToday));
@@ -2015,6 +2427,48 @@ const Dashboard = (() => {
   return { setTxs, render, txRow, monthTx, sum };
 })();
 
+/* ---------------- Bank card 3D tilt: drag to tilt, spring back on release ---------------- */
+const CardTilt = (() => {
+  const MAX_TILT = 10;
+  function init() {
+    const card = document.querySelector('.hero-balance');
+    if (!card) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let dragging = false;
+    function setTilt(rx, ry, sx, sy, shine) {
+      card.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+      card.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+      card.style.setProperty('--sx', sx.toFixed(1) + '%');
+      card.style.setProperty('--sy', sy.toFixed(1) + '%');
+      card.style.setProperty('--shine', shine.toFixed(2));
+    }
+    function update(e) {
+      const r = card.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      const cx = Math.max(-1, Math.min(1, (px - 0.5) * 2));
+      const cy = Math.max(-1, Math.min(1, (py - 0.5) * 2));
+      setTilt(-cy * MAX_TILT, cx * MAX_TILT, px * 100, py * 100, Math.min(1, Math.hypot(cx, cy) * 0.8));
+    }
+    function reset() {
+      card.classList.remove('tilting');
+      setTilt(0, 0, 50, 50, 0);
+    }
+    card.addEventListener('pointerdown', e => {
+      dragging = true;
+      card.classList.add('tilting');
+      try { card.setPointerCapture(e.pointerId); } catch (err) {}
+      update(e);
+    });
+    card.addEventListener('pointermove', e => { if (dragging) update(e); });
+    const end = () => { if (!dragging) return; dragging = false; reset(); };
+    card.addEventListener('pointerup', end);
+    card.addEventListener('pointercancel', end);
+  }
+  return { init };
+})();
+
 /* ---------------- Transactions ---------------- */
 const Transactions = (() => {
   const { $, esc, fmtKs, t } = Core;
@@ -2112,7 +2566,7 @@ const Add = (() => {
     if (!editingId) resetForm();
   }
   async function openEdit(id) {
-    const list = await Store.getAll('transactions');
+    const list = (await Store.getAll('transactions')).filter(x => x.accountId === Account.accountId());
     const x = list.find(v => v.id === id);
     if (!x) return;
     editingId = id;
@@ -2166,6 +2620,7 @@ const Add = (() => {
       if (!date) { Core.toast(t('Please pick a date.')); return; }
       const item = {
         id: editingId || uid(),
+        accountId: Account.accountId(),
         type,
         amount: Math.round(amount),
         category,
@@ -2180,6 +2635,7 @@ const Add = (() => {
         const list = await Store.getAll('transactions');
         const old = list.find(v => v.id === editingId);
         if (old && old.created) item.created = old.created;
+        if (old && old.accountId) item.accountId = old.accountId;
       }
       await Store.put('transactions', item);
       const wasEdit = !!editingId;
@@ -2425,7 +2881,7 @@ const Import = (() => {
       }
       lastRaw = raw;
       parsedRows = rowsToModel(raw);
-      const list = await Store.getAll('transactions');
+      const list = (await Store.getAll('transactions')).filter(x => x.accountId === Account.accountId());
       existingKeys = new Set(list.map(x => x.date + '|' + x.amount + '|' + (x.desc || '').toLowerCase()));
       markDups(parsedRows);
       if (!parsedRows.length) {
@@ -2464,7 +2920,7 @@ const Import = (() => {
       if (!fresh.length) { Core.toast(t('Nothing new to import.')); return; }
       for (const r of fresh) {
         await Store.put('transactions', {
-          id: uid(), type: r.type, amount: r.amount, category: r.category,
+          id: uid(), accountId: Account.accountId(), type: r.type, amount: r.amount, category: r.category,
           desc: r.desc, date: r.date, method: r.method, note: '',
           created: new Date().toISOString()
         });
@@ -2543,7 +2999,7 @@ const Export = (() => {
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   async function exportXlsx() {
-    const list = await Store.getAll('transactions');
+    const list = (await Store.getAll('transactions')).filter(x => x.accountId === Account.accountId());
     if (!list.length) { Core.toast(t('No transactions to export.')); return; }
     if (!window.XLSX) { Core.toast('Excel library did not load. Check your connection and try again.'); return; }
     const rows = list.map(x => ({
@@ -2557,7 +3013,8 @@ const Export = (() => {
     Core.toast(t('Exported.'));
   }
   function exportCsv() {
-    Store.getAll('transactions').then(list => {
+    Store.getAll('transactions').then(all => {
+      const list = all.filter(x => x.accountId === Account.accountId());
       if (!list.length) { Core.toast(t('No transactions to export.')); return; }
       const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
       const lines = [['Date', 'Type', 'Description', 'Category', 'Amount', 'Method', 'Note'].join(',')];
@@ -2585,6 +3042,8 @@ const Settings = (() => {
     document.getElementById('clearDataBtn').addEventListener('click', async () => {
       if (!window.confirm(t('Are you sure you want to delete all data? This cannot be undone.'))) return;
       await Store.clearAll();
+      try { localStorage.removeItem('nes_finance_session'); } catch (e) {}
+      await Account.loadSession();
       Core.settings.monthBudget = 0;
       Core.settings.catBudgets = {};
       Core.saveSettingsNow();
@@ -2602,7 +3061,7 @@ const Coffee = (() => {
   async function renderList() {
     const el = $('#coffeeList');
     if (!el) return;
-    const list = await Store.getAll('coffees');
+    const list = (await Store.getAll('coffees')).filter(c => c.accountId === Account.accountId());
     list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     if (!list.length) {
       el.innerHTML = '<div class="empty"><h3>' + esc(t('No coffees yet.')) + '</h3><p>' + esc(t('Your first coffee will show up here.')) + '</p></div>';
@@ -2644,6 +3103,7 @@ const Coffee = (() => {
       const amount = Core.parseAmount($('#coffeeAmount').value);
       const item = {
         id: uid(),
+        accountId: Account.accountId(),
         name: $('#coffeeName').value.trim(),
         amount: (!isNaN(amount) && amount > 0) ? Math.round(amount) : 0,
         date: Core.todayISO(),
@@ -2673,7 +3133,9 @@ const App = (() => {
   const { $, $$, MAINTENANCE, TERMS_VERSION, applyLang, applyTheme, closeWhatsNew, finishBoot, hideTermsGate, maybeShowWhatsNew, openWhatsNew, renderVersion, route, saveSettingsNow, setBootProgress, setTermsReading } = Core;
   const settings = Core.settings;
   async function reload() {
-    const list = await Store.getAll('transactions');
+    const all = await Store.getAll('transactions');
+    const id = Account.get() ? Account.get().id : 'guest';
+    const list = all.filter(x => x.accountId === id);
     Dashboard.setTxs(list);
     Transactions.setTxs(list);
     Budget.setTxs(list);
@@ -2681,6 +3143,7 @@ const App = (() => {
     Transactions.render();
     Budget.render();
     Settings.render();
+    Account.renderHome();
   }
   function init() {
     if (MAINTENANCE) {
@@ -2709,6 +3172,7 @@ const App = (() => {
       Add.renderCatGrid();
       Transactions.rebuildFilters();
       reload();
+      if (Core.currentRoute() === 'account') Account.render();
     }));
     const wnLink = $('#whatsNewLink');
     if (wnLink) wnLink.addEventListener('click', e => { e.preventDefault(); openWhatsNew(Object.keys(Core.WHATS_NEW)); });
@@ -2761,11 +3225,14 @@ const App = (() => {
     Export.init();
     Settings.init();
     Coffee.init();
+    CardTilt.init();
     if (window.pdfjsLib) {
       try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } catch (e) {}
     }
     Store.init().then(async () => {
       setBootProgress(90);
+      await Account.loadSession();
+      await Account.migrateLegacy();
       await reload();
       route();
       renderVersion();
