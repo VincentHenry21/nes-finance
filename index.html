@@ -376,34 +376,45 @@ html.dark .row-value.in { color: var(--green); }
 .design-name { font-weight: 700; font-size: 14px; }
 .design-note { font-size: 12.5px; color: var(--muted); }
 
-/* ---------- Patch Notes timeline ----------
-   One vertical hairline with a dot per version, newest first.
-   The newest entry carries a Latest tag and a filled dot. */
-.pn-timeline { position: relative; margin-top: 4px; padding-left: 28px; }
-.pn-timeline::before {
-  content: ''; position: absolute; left: 8px; top: 8px; bottom: 8px; width: 1px;
-  background: var(--line);
-}
-.pn-item { position: relative; padding: 0 0 24px; }
-.pn-item:last-child { padding-bottom: 4px; }
+/* ---------- Patch Notes path ----------
+   A winding trail down the page with one milestone stop per version,
+   newest first. The newest stop carries a Latest tag and a filled node.
+   The trail is an SVG path drawn through the node centers by
+   drawPatchPath(), so it winds with the alternating stops. */
+.pn-path { position: relative; margin-top: 4px; }
+.pn-path-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.pn-path-line { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0.1 8; opacity: 0.55; }
+.pn-item { position: relative; z-index: 1; margin: 0 0 28px 46px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.pn-item:last-child { margin-bottom: 4px; }
+.pn-item.latest { border-color: var(--green); }
 .pn-dot {
-  position: absolute; left: -28px; top: 2px; width: 17px; height: 17px;
+  position: absolute; top: 16px; width: 18px; height: 18px;
   border-radius: 50%; background: var(--surface);
   border: 2px solid var(--green);
 }
+.pn-item:nth-of-type(odd) .pn-dot { left: -40px; }
+.pn-item:nth-of-type(even) .pn-dot { left: -28px; }
 .pn-item.latest .pn-dot { background: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
 .pn-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.pn-ver { font-family: var(--font-head); font-size: 17px; font-weight: 700; }
+.pn-ver { font-family: var(--font-head); font-size: 14px; font-weight: 700; color: var(--green-deep); background: var(--green-soft); border-radius: 999px; padding: 4px 11px; }
+html.dark .pn-ver { color: var(--green); }
 .pn-latest {
   font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
   color: #fff; background: var(--green); border-radius: 999px; padding: 3px 8px;
 }
-.pn-date { font-size: 12.5px; color: var(--muted); }
-.pn-bullets { margin: 8px 0 0; padding: 0; list-style: none; }
+.pn-date { font-size: 12px; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; }
+.pn-bullets { margin: 10px 0 0; padding: 0; list-style: none; }
 .pn-bullets li { position: relative; padding-left: 16px; font-size: 14px; line-height: 1.55; color: var(--ink); margin-top: 6px; }
 .pn-bullets li::before {
   content: ''; position: absolute; left: 0; top: 8px; width: 6px; height: 6px;
   border-radius: 50%; background: var(--green);
+}
+@media (min-width: 768px) {
+  .pn-item { width: calc(50% - 40px); margin-left: 0; }
+  .pn-item:nth-of-type(odd) { margin-right: auto; }
+  .pn-item:nth-of-type(even) { margin-left: auto; }
+  .pn-item:nth-of-type(odd) .pn-dot { left: auto; right: -27px; }
+  .pn-item:nth-of-type(even) .pn-dot { left: -27px; }
 }
 
 /* ---------- Savings goals ---------- */
@@ -678,7 +689,6 @@ html.dark .bottom-nav a.on { color: var(--green); }
 
 /* ---------- Maintenance timer ---------- */
 .maintenance-timer { font-family: var(--font-head); font-size: 20px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
-.maintenance-timer.checking { font-size: 16px; color: var(--muted); }
 .lofi { margin-top: 10px; width: 100%; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--surface); }
 .lofi-title { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 8px; }
 .lofi-row { display: flex; align-items: center; gap: 10px; }
@@ -829,7 +839,7 @@ html.dark .coffee-ico { color: var(--green); }
     <img class="maintenance-logo" src="logo-green.png" alt="">
     <h1 data-i18n="Under maintenance">Under maintenance</h1>
     <p data-i18n="We're updating NES Finance. We'll be back soon.">We're updating NES Finance. We'll be back soon.</p>
-    <p class="maintenance-timer" id="maintenanceTimer">Back in about 10:00</p>
+    <p class="maintenance-timer" id="maintenanceTimer">Under maintenance for 00:00:00</p>
     <div class="lofi" id="lofiPlayer">
       <p class="lofi-title" data-i18n="Lofi while you wait">Lofi while you wait</p>
       <div class="lofi-row">
@@ -1525,7 +1535,7 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
    NES Finance v1.0.3 - single-file MMK expense tracker.
    Table of contents (deep modules, one rule lives in one place):
    - Core: constants, helpers, settings, language, theme, toast,
-     router, boot screen, Terms gate, What's New, maintenance timer.
+     router, boot screen, Terms gate, What's New, maintenance stopwatch.
    - Icons: one matching SVG icon set (category + UI icons).
    - Store: IndexedDB (nes-finance-db) with a localStorage fallback
      when IndexedDB is unavailable or never opens.
@@ -1552,11 +1562,15 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
 const Core = (() => {
 /* Version rule: bump the version on every deployment. Patch number for fixes, minor number for new features. */
 /* Rule for future updates: add a new WHATS_NEW entry and bump APP_VERSION, the dialog appears by itself after the update. */
-const APP_VERSION = '1.0.5';
+const APP_VERSION = '1.0.6';
 const TERMS_VERSION = '1.1';
 /* Maintenance mode: set MAINTENANCE = true and deploy to show maintenance during an update, then deploy the new version with MAINTENANCE = false to go live. */
-const MAINTENANCE = false;
+const MAINTENANCE = true;
 const WHATS_NEW = {
+  '1.0.6': [
+    'Patch Notes are now a winding path: every version is a milestone stop along the trail, newest first, with a Latest tag on the newest.',
+    'Maintenance screen now shows a stopwatch counting up from when maintenance started, instead of a countdown, and it keeps counting across reloads.'
+  ],
   '1.0.5': [
     'Patch Notes got a fresh timeline look: every version on one line, newest first, with a Latest tag.',
     'Four new free card designs: Ocean, Forest, Sunset, and Lavender. Pick any of them right away, no saving needed.',
@@ -1592,6 +1606,7 @@ const WHATS_NEW = {
 };
 /* Patch Notes dates, one per version in WHATS_NEW. Newest version is listed first in the Patch Notes view. */
 const PATCH_DATES = {
+  '1.0.6': '10 Dec 2026',
   '1.0.5': '10 Dec 2026',
   '1.0.4': '10 Dec 2026',
   '1.0.3': '10 Dec 2026',
@@ -1796,7 +1811,7 @@ const I18N_EN = {
   'Support us at NES Digital Hub': 'Support us at NES Digital Hub',
   'Under maintenance': 'Under maintenance',
   "We're updating NES Finance. We'll be back soon.": "We're updating NES Finance. We'll be back soon.",
-  'Back in about': 'Back in about', 'Almost done, checking...': 'Almost done, checking...',
+  'Under maintenance for': 'Under maintenance for',
   'Edit transaction': 'Edit transaction', 'No transactions yet.': 'No transactions yet.',
   'Log your first expense and it will show up here.': 'Log your first expense and it will show up here.',
   'No transactions match these filters.': 'No transactions match these filters.',
@@ -1966,7 +1981,7 @@ const I18N_MY = {
   'Support us at NES Digital Hub': 'NES Digital Hub မှာ အားပေးပါ',
   'Under maintenance': 'ပြုပြင်ထိန်းသိမ်းနေပါသည်',
   "We're updating NES Finance. We'll be back soon.": 'NES Finance ကို အပ်ဒိတ်လုပ်နေပါသည်။ မကြာမီ ပြန်လာပါမည်။',
-  'Back in about': 'ပြန်လာရန် ခန့်မှန်းခြေ', 'Almost done, checking...': 'ပြီးခါနီးပါပြီ၊ စစ်ဆေးနေပါသည်...',
+  'Under maintenance for': 'ပြုပြင်ထိန်းသိမ်းနေသည်မှာ',
   'Edit transaction': 'ငွေစာရင်း ပြင်မယ်', 'No transactions yet.': 'ငွေစာရင်း မရှိသေးပါဘူး။',
   'Log your first expense and it will show up here.': 'ပထမဆုံး အသုံးစရိတ်ကို မှတ်လိုက်ပါ၊ ဒီမှာ ပေါ်လာပါမယ်။',
   'No transactions match these filters.': 'ဒီစစ်ထုတ်မှုနဲ့ ကိုက်ညီတဲ့ ငွေစာရင်း မရှိပါဘူး။',
@@ -2019,6 +2034,7 @@ function applyLang(lang, forMaintenanceOnly) {
       if (el.closest('[data-no-i18n]')) return;
       el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph')));
     });
+    if (location.hash === '#patchnotes') renderPatchNotes();
   }
   const mTimer = $('#maintenanceTimer');
   if (mTimer && MAINTENANCE) { /* timer text refreshes on next tick */ }
@@ -2124,7 +2140,9 @@ function renderPatchNotes() {
   const el = $('#patchNotesList');
   if (!el) return;
   const vers = Object.keys(WHATS_NEW).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
-  el.innerHTML = '<div class="pn-timeline">' + vers.map((v, i) =>
+  el.innerHTML = '<div class="pn-path">' +
+    '<svg class="pn-path-svg" aria-hidden="true"><path class="pn-path-line" d=""/></svg>' +
+    vers.map((v, i) =>
     '<div class="pn-item' + (i === 0 ? ' latest' : '') + '">' +
     '<span class="pn-dot" aria-hidden="true"></span>' +
     '<div class="pn-head"><span class="pn-ver">v' + esc(v) + '</span>' +
@@ -2133,6 +2151,35 @@ function renderPatchNotes() {
     '<ul class="pn-bullets">' +
     (WHATS_NEW[v] || []).map(b => '<li>' + esc(b) + '</li>').join('') + '</ul></div>'
   ).join('') + '</div>';
+  requestAnimationFrame(drawPatchPath);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawPatchPath);
+}
+/* Draw the winding trail through the milestone nodes. Node positions come
+   from the rendered page, so this runs after paint and again on resize.
+   With no layout (for example a headless DOM check) it quietly does nothing. */
+function drawPatchPath() {
+  const wrap = $('#patchNotesList .pn-path');
+  if (!wrap) return;
+  const svg = wrap.querySelector('.pn-path-svg');
+  const line = wrap.querySelector('.pn-path-line');
+  const dots = $$('.pn-dot', wrap);
+  if (!svg || !line || dots.length === 0) return;
+  const wr = wrap.getBoundingClientRect();
+  if (!wr.width || !wr.height) return;
+  const pts = dots.map(d => {
+    const r = d.getBoundingClientRect();
+    return [r.left - wr.left + r.width / 2, r.top - wr.top + r.height / 2];
+  });
+  const all = [[pts[0][0], Math.max(0, pts[0][1] - 26)]].concat(pts, [[pts[pts.length - 1][0], pts[pts.length - 1][1] + 26]]);
+  let d = 'M ' + all[0][0].toFixed(1) + ' ' + all[0][1].toFixed(1);
+  for (let i = 0; i < all.length - 1; i++) {
+    const p0 = all[Math.max(0, i - 1)], p1 = all[i], p2 = all[i + 1], p3 = all[Math.min(all.length - 1, i + 2)];
+    const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+    d += ' C ' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ', ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ', ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+  }
+  svg.setAttribute('viewBox', '0 0 ' + wr.width.toFixed(0) + ' ' + wr.height.toFixed(0));
+  line.setAttribute('d', d);
 }
 function maybeShowWhatsNew() {
   if (settings.lastSeenVersion !== APP_VERSION && WHATS_NEW[APP_VERSION]) {
@@ -2147,25 +2194,38 @@ function renderVersion() {
   if (s) s.textContent = v;
 }
 
-/* ---------------- Maintenance timer ---------------- */
+/* ---------------- Maintenance stopwatch ----------------
+   Counts up from the moment the maintenance screen was first seen, so the
+   time shown survives reloads. The start time lives in localStorage and is
+   cleared when the app is live again. The page reloads every 5 minutes to
+   check whether maintenance is over; the stopwatch keeps counting from the
+   stored start time after each reload. */
+const MAINTENANCE_SINCE_KEY = 'nes_finance_maintenance_since';
+function clearMaintenanceStart() {
+  try { localStorage.removeItem(MAINTENANCE_SINCE_KEY); } catch (e) { /* storage blocked */ }
+}
 function startMaintenanceTimer() {
   const el = $('#maintenanceTimer');
   if (!el) return;
-  let left = 600, iv = null;
-  const tick = () => {
-    if (left <= 0) {
-      el.textContent = t('Almost done, checking...');
-      el.classList.add('checking');
-      clearInterval(iv);
-      setTimeout(() => location.reload(), 3000);
-      return;
+  let since = 0;
+  try {
+    since = Number(localStorage.getItem(MAINTENANCE_SINCE_KEY) || 0);
+    if (!since || isNaN(since)) {
+      since = Date.now();
+      localStorage.setItem(MAINTENANCE_SINCE_KEY, String(since));
     }
-    const m = Math.floor(left / 60), s = left % 60;
-    el.textContent = t('Back in about') + ' ' + m + ':' + String(s).padStart(2, '0');
-    left--;
+  } catch (e) { since = Date.now(); }
+  const fmt = total => {
+    const h = Math.floor(total / 3600), m = Math.floor(total % 3600 / 60), s = total % 60;
+    return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  };
+  const tick = () => {
+    const secs = Math.max(0, Math.floor((Date.now() - since) / 1000));
+    el.textContent = t('Under maintenance for') + ' ' + fmt(secs);
   };
   tick();
-  iv = setInterval(tick, 1000);
+  setInterval(tick, 1000);
+  setTimeout(() => location.reload(), 5 * 60 * 1000);
 }
 /* ---------------- Lofi while you wait (maintenance screen) ---------------- */
 const LOFI_TRACKS = [
@@ -2220,8 +2280,8 @@ return {
   settings, saveSettingsNow, t, applyLang, applyTheme, toast, route, currentRoute: () => currentRoute,
   setBootProgress, hideBootLoader, finishBoot,
   showTermsGate, hideTermsGate, updateTermsGate, setTermsReading,
-  openWhatsNew, closeWhatsNew, maybeShowWhatsNew, renderVersion,
-  startMaintenanceTimer, initLofi, APP_VERSION, TERMS_VERSION, MAINTENANCE, WHATS_NEW,
+  openWhatsNew, closeWhatsNew, maybeShowWhatsNew, renderPatchNotes, drawPatchPath, renderVersion,
+  startMaintenanceTimer, clearMaintenanceStart, initLofi, APP_VERSION, TERMS_VERSION, MAINTENANCE, WHATS_NEW,
   ROUTES
 };
 })();
@@ -4144,6 +4204,7 @@ const App = (() => {
       Core.initLofi();
       return;
     }
+    Core.clearMaintenanceStart();
     setBootProgress(55);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setBootProgress(75)).catch(() => {});
     ['txList', 'recentList', 'breakdownCard', 'budgetCard', 'catBudgetList', 'coffeeList', 'wnBody', 'importReviewBody', 'catGrid', 'savingsHomeCard', 'voucherHomeCard', 'goalList', 'voucherList', 'cardDesignBody', 'savingsSummaryCard', 'goalCatGrid', 'goalColorRow'].forEach(id => {
@@ -4201,6 +4262,11 @@ const App = (() => {
       if (location.hash === '#terms' || location.hash === '#cookies') setTermsReading(true);
       else Core.updateTermsGate();
       route();
+    });
+    let pnResizeTimer = null;
+    window.addEventListener('resize', () => {
+      if (pnResizeTimer) clearTimeout(pnResizeTimer);
+      pnResizeTimer = setTimeout(() => Core.drawPatchPath(), 120);
     });
     $('#contactForm').addEventListener('submit', e => {
       e.preventDefault();
